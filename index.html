@@ -312,5 +312,91 @@ function searchPosts() {
   }
 }
 </script>
+
+<!-- RED STAR: REGISTRO E INICIO DE SESIÓN -->
+<section id="redstar-auth" style="max-width:420px;margin:30px auto;padding:22px;background:#171717;color:white;border:1px solid #b91c1c;border-radius:14px;font-family:Arial,sans-serif;">
+  <h2 style="color:#ef3030;text-align:center;">RED STAR</h2>
+  <h3>Únete a nuestra comunidad</h3>
+
+  <form id="register-form">
+    <input id="register-email" type="email" placeholder="Tu correo electrónico" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
+    <input id="register-password" type="password" placeholder="Crea una contraseña" minlength="6" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
+    <button type="submit" style="width:100%;padding:12px;background:#d71920;color:white;border:0;border-radius:7px;">Crear cuenta</button>
+  </form>
+
+  <hr style="margin:22px 0;border-color:#555;">
+
+  <form id="login-form">
+    <h3>Iniciar sesión</h3>
+    <input id="login-email" type="email" placeholder="Tu correo electrónico" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
+    <input id="login-password" type="password" placeholder="Tu contraseña" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
+    <button type="submit" style="width:100%;padding:12px;background:#333;color:white;border:1px solid #d71920;border-radius:7px;">Entrar</button>
+  </form>
+
+  <p id="auth-message" style="text-align:center;color:#ff7777;"></p>
+  <button id="logout-button" hidden style="width:100%;padding:12px;background:#444;color:white;border:0;border-radius:7px;">Cerrar sesión</button>
+</section>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+const redStarSupabase = window.supabase.createClient(
+  "https://exdexghqkwoypkolmhdl.supabase.co",
+  "sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS"
+);
+
+const message = document.getElementById("auth-message");
+const logoutButton = document.getElementById("logout-button");
+
+document.getElementById("register-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("register-email").value;
+  const password = document.getElementById("register-password").value;
+
+  message.textContent = "Creando tu cuenta...";
+
+  const { error } = await redStarSupabase.auth.signUp({
+    email,
+    password,
+    options: {
+      emailRedirectTo: window.location.origin + window.location.pathname
+    }
+  });
+
+  message.textContent = error
+    ? error.message
+    : "¡Registro realizado! Revisa tu correo para confirmar tu cuenta.";
+});
+
+document.getElementById("login-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+
+  const email = document.getElementById("login-email").value;
+  const password = document.getElementById("login-password").value;
+
+  message.textContent = "Iniciando sesión...";
+
+  const { error } = await redStarSupabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  message.textContent = error
+    ? error.message
+    : "¡Bienvenido a Red Star! Has iniciado sesión.";
+});
+
+logoutButton.addEventListener("click", async () => {
+  const { error } = await redStarSupabase.auth.signOut();
+  message.textContent = error ? error.message : "Sesión cerrada.";
+});
+
+redStarSupabase.auth.onAuthStateChange((event, session) => {
+  logoutButton.hidden = !session;
+  if (session) {
+    message.textContent = "Sesión iniciada: " + session.user.email;
+  }
+});
+</script>
 </body>
 </html>
