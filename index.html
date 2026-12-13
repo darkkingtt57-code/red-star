@@ -505,4 +505,264 @@ async function createComment(postId, content, parentId) {
 }
 
 async function deleteComment(id) {
-  if (!user || 
+  if (!user || !confirm('¿Eliminar comentario?')) return;
+  const {error} = await db.from('comments').delete().eq('id', id).eq('user_id', user.id);
+  if (error) alert('No se pudo eliminar: ' + error.message);
+  else await loadAll();
+}
+
+async function toggleLike(id) {
+  if (!user) return alert('Inicia sesión para reaccionar.');
+  const old = likes.find(item => item.post_id === id && item.user_id === user.id);
+  const result = old
+    ? await db.from('post_likes').delete().eq('id', old.id)
+    : await db.from('post_likes').insert({post_id:id, user_id:user.id});
+  if (result.error) alert(result.error.message);
+  else await loadAll();
+}
+
+async function toggleCommentLike(id) {
+  if (!user) return alert('Inicia sesión para reaccionar.');
+  const old = commentLikes.find(item => item.comment_id === id && item.user_id === user.id);
+  const result = old
+    ? await db.from('comment_likes').delete().eq('id', old.id)
+    : await db.from('comment_likes').insert({comment_id:id, user_id:user.id});
+  if (result.error) alert(result.error.message);
+  else await loadAll();
+}
+async function sharePost(post) {
+  const url = location.origin + location.pathname;
+  try {
+    if (navigator.share) {
+      await navigator.share({title:'Red Star', text:post.content || 'Mira esta publicación en Red Star', url});
+    } else if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText((post.content || '') + ' ' + url);
+      alert('Texto y enlace copiados.');
+    } else {
+      prompt('Copia este enlace:', url);
+    }
+  } catch (error) {
+    if (error.name !== 'AbortError') alert('No se pudo compartir.');
+  }
+}
+
+function searchPosts() {
+  const query = $('post-search').value.toLowerCase().trim();
+  renderPosts(posts.filter(post => (post.content || '').toLowerCase().includes(query)), $('search-results'));
+}
+
+async function searchPeople() {
+  const query = $('person-search').value.trim().replace(/^@/, '');
+  if (!user) {
+    $('people-results').textContent = 'Inicia sesión para buscar personas.';
+    return;
+  }
+  if (query.length < 2) {
+    $('people-results').textContent = 'Escribe al menos 2 caracteres.';
+    return;
+  }
+  const {data, error} = await db.from('profiles')
+    .select('id,username,display_name')
+    .ilike('username', '%' + query + '%')
+    .limit(15);
+  if (error) {
+    $('people-results').textContent = 'Error: ' + error.message;
+    return;
+  }$('people-results').innerHTML = '';
+  (data || []).filter(profile => profile.id !== user.id).forEach(profile => {
+    const row = document.createElement('div');
+    row.className = 'user-row';
+    const label = document.createElement('span');
+    label.textContent = (profile.display_name || profile.username) + ' · @' + profile.username;
+    const button = document.createElement('button');
+    button.className = 'secondary';
+    button.textContent = 'Ver perfil';
+    button.onclick = () => openOtherProfile(profile.id);
+    row.append(label, button);
+    $('people-results').append(row);
+  });
+  if (!$('people-results').children.length) $('people-results').textContent = 'No se encontraron personas.';
+}
+
+async function loadMyProfile() {
+  if (!user) return;
+  const [profileResult, followResult] = await Promise.all([
+    db.from('profiles').select('*').eq('id', user.id).maybeSingle(),
+    db.from('follows').select('follower_id,following_id')
+  ]);
+  if (profileResult.error) {
+    setMessage('profile-msg', 'Error al leer perfil: ' + profileResult.error.message, true);
+    return;
+  }
+  if (followResult.error) {
+    setMessage('profile-msg', 'Error al leer seguidores: ' + followResult.error.message, true);
+    return;
+  }
+  const profile = profileResult.data;
+  if (!profile) {
+    setMessage('profile-msg', 'No se encontró tu perfil automático. Avísanos para revisar la configuración.', true);
+    return;
+  }
+const followRows = followResult.data || [];
+  $('display-name').value = profile.display_name || '';
+  $('username').value = profile.username || '';
+  $('avatar-url').value = profile.avatar_url || '';
+  $('bio').value = profile.bio || '';
+  $('my-name').textContent = profile.display_name || profile.username || 'Mi perfil';
+  $('my-handle').textContent = profile.username ? '@' + profile.username : '';
+  $('my-bio').textContent = profile.bio || 'Añade una descripción.';
+  const myAvatarElement = makeAvatar(profile);
+  myAvatarElement.id = 'my-avatar';
+  $('my-avatar').replaceWith(myAvatarElement);
+  $('my-posts-count').textContent = posts.filter(post => post.user_id === user.id).length;
+  $('my-followers').textContent = followRows.filter(row => row.following_id === user.id).length;
+  $('my-following').textContent = followRows.filter(row => row.follower_id === user.id).length;
+  renderPosts(posts.filter(post => post.user_id === user.id), $('my-feed'));
+}
+
+$('avatar-file').addEventListener('change', event => {
+  const file = event.target.files?.[0] || null;
+  selectedAvatarFile = file;
+  if (!file) {
+    $('avatar-preview').style.display = 'none';
+    setMessage('avatar-msg', 'No se seleccionó ninguna imagen.');
+    return;
+  }
+  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+    selectedAvatarFile = null;
+    event.target.value = '';
+    setMessage('avatar-msg', 'Formato no admitido. Elige JPG, PNG, WEBP o GIF.', true);
+    return;
+  }const previewUrl = URL.createObjectURL(file);
+  $('avatar-preview').src = previewUrl;
+  $('avatar-preview').style.display = 'block';
+  $('avatar-url').value = '';
+  setMessage('avatar-msg', 'Foto seleccionada. Se subirá a Red Star cuando guardes el perfil.');
+});
+
+async function uploadAvatar(file) {
+  const extensionFromName = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
+  const allowedExtensions = ['jpg','jpeg','png','webp','gif'];
+  const extension = allowedExtensions.includes(extensionFromName)
+    ? extensionFromName
+    : ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type] || 'jpg');
+  const safeName = 'avatar-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9) + '.' + extension;
+  const path = user.id + '/avatars/' + safeName;
+
+  const {error:uploadError} = await db.storage.from(STORAGE_BUCKET).upload(path, file, {
+    cacheControl:'3600',
+    upsert:false,
+    contentType:file.type
+  });
+  if (uploadError) throw uploadError;
+
+  const {data} = db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  if (!data?.publicUrl) throw new Error('No se pudo obtener el enlace público de la imagen.');
+  return data.publicUrl;
+}
+
+$('edit-profile').addEventListener('submit', async event => {
+  event.preventDefault();
+  if (!user) return setMessage('profile-msg', 'Inicia sesión para editar tu perfil.', true);
+
+  const username = $('username').value.trim().replace(/^@/, '');
+  if (!/^[A-Za-z0-9_]{3,30}$/.test(username)) {
+    return setMessage('profile-msg', 'Usa de 3 a 30 caracteres: letras, números o guion bajo.', true);
+  }
+
+  const saveButton = $('save-profile-btn');
+  saveButton.disabled = true;
+  setMessage('profile-msg', 'Guardando perfil...');
+
+  try {
+    let avatarUrl = $('avatar-url').value.trim() || null;
+    if (selectedAvatarFile) {
+      setMessage('avatar-msg', 'Subiendo tu foto...');
+      avatarUrl = await uploadAvatar(selectedAvatarFile);
+      $('avatar-url').value = avatarUrl;
+      selectedAvatarFile = null;
+      $('avatar-file').value = '';
+      setMessage('avatar-msg', 'Foto subida correctamente.');
+    }
+
+    const values = {
+      display_name:$('display-name').value.trim() || username,
+      username,
+      avatar_url:avatarUrl,
+      bio:$('bio').value.trim()
+    };
+    const {error} = await db.from('profiles').update(values).eq('id', user.id);
+    if (error) throw error;
+
+    setMessage('profile-msg', '¡Perfil guardado correctamente!');
+    await loadAll();
+  } catch (error) {
+    setMessage('profile-msg', 'No se pudo guardar: ' + error.message, true);
+  } finally {
+    saveButton.disabled = false;
+  }
+});async function openOtherProfile(id) {
+  if (!user) return alert('Inicia sesión para ver perfiles.');
+  const [profileResult, followResult, postResult] = await Promise.all([
+    db.from('profiles').select('*').eq('id', id).single(),
+    db.from('follows').select('follower_id,following_id'),
+    db.from('posts').select('id,user_id,content,created_at').eq('user_id', id).order('created_at', {ascending:false})
+  ]);
+  if (profileResult.error) return alert('No se pudo abrir el perfil: ' + profileResult.error.message);
+  if (followResult.error) return alert('No se pudieron leer los seguidores: ' + followResult.error.message);
+  if (postResult.error) return alert('No se pudieron cargar las publicaciones: ' + postResult.error.message);
+
+  const profile = profileResult.data;
+  const followRows = followResult.data || [];
+  $('other-name').textContent = profile.display_name || profile.username;
+  $('other-handle').textContent = '@' + profile.username;
+  $('other-bio').textContent = profile.bio || 'Sin descripción.';
+  const otherAvatarElement = makeAvatar(profile);
+  otherAvatarElement.id = 'other-avatar';
+  $('other-avatar').replaceWith(otherAvatarElement);
+  $('other-post-count').textContent = (postResult.data || []).length;
+  $('other-followers').textContent = followRows.filter(row => row.following_id === id).length;
+  $('other-following').textContent = followRows.filter(row => row.follower_id === id).length;
+
+  const isFollowing = followRows.some(row => row.follower_id === user.id && row.following_id === id);
+  $('follow-btn').textContent = isFollowing ? 'Dejar de seguir' : 'Seguir';
+  $('follow-btn').onclick = () => toggleFollow(id, isFollowing);
+  $('other-profile').classList.remove('hidden');
+  document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
+  renderPosts(postResult.data || [], $('other-feed'));
+  window.scrollTo(0, 0);
+}
+async function toggleFollow(id, isFollowing) {
+  if (!user) return alert('Inicia sesión para seguir personas.');
+  if (id === user.id) return;
+  const result = isFollowing
+    ? await db.from('follows').delete().eq('follower_id', user.id).eq('following_id', id)
+    : await db.from('follows').insert({follower_id:user.id, following_id:id});
+  if (result.error) {
+    alert('No se pudo actualizar el seguimiento: ' + result.error.message);
+    return;
+  }
+  await loadAll();
+  await openOtherProfile(id);
+}
+
+function closeOther() {
+  $('other-profile').classList.add('hidden');
+  $('profile').classList.add('active');
+  document.querySelectorAll('nav button').forEach(button => button.classList.remove('active'));
+  document.querySelectorAll('nav button')[3].classList.add('active');
+}
+
+(async function init() {
+  const {data, error} = await db.auth.getSession();
+  if (error) {
+    $('feed').textContent = 'No se pudo comprobar la sesión: ' + error.message;
+    return;
+  }
+  user = data.session?.user || null;
+  updateUI();
+  await loadAll();
+})();
+</script>
+</body>
+</html>
