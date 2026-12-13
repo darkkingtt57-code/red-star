@@ -26,14 +26,22 @@ button:disabled{opacity:.6;cursor:wait}
 .post-head{display:flex;align-items:center;gap:10px;margin-bottom:12px}
 .avatar{background:var(--red);color:#fff;width:39px;height:39px;border-radius:50%;display:grid;place-items:center;font-weight:bold;flex-shrink:0}
 .muted{color:#888;font-size:12px}.post-text{line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
-.actions{border-top:1px solid #eee;padding-top:12px;display:flex;justify-content:space-around}
-.actions button{border:0;background:none;color:#555;font-size:14px;cursor:pointer}
-.page{display:none}.page.active{display:block}
-#account-area{display:none}
+.actions{border-top:1px solid #eee;border-bottom:1px solid #eee;padding:10px 0;margin-top:12px;display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap}
+.actions button,.comment-actions button{border:0;background:none;color:#555;font-size:14px;cursor:pointer;padding:7px}
+.actions button.liked,.comment-actions button.liked{color:var(--red);font-weight:bold}
+.page{display:none}.page.active{display:block}#account-area{display:none}
 footer{text-align:center;color:#999;padding:25px;font-size:12px}
-.status{font-size:13px;color:#777;padding:8px 2px}
-.hidden{display:none!important}
-@media(max-width:380px){nav button{font-size:12px;padding:4px}}
+.status{font-size:13px;color:#777;padding:8px 2px}.hidden{display:none!important}
+.comment-area{margin-top:12px;background:#fafafa;padding:10px;border-radius:9px}
+.comment{padding:10px 0;border-bottom:1px solid #eee}
+.comment:last-child{border-bottom:0}
+.comment-text{margin:5px 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.comment-form{display:flex;gap:7px;margin-top:10px}
+.comment-form input{margin:0;min-width:0;flex:1}
+.comment-form button{white-space:nowrap}
+.comment-actions{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.reply-list{margin-left:18px;padding-left:10px;border-left:2px solid #eee}
+@media(max-width:380px){nav button{font-size:12px;padding:4px}.comment-form{flex-direction:column}}
 </style>
 </head>
 <body>
@@ -54,8 +62,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <input type="password" id="register-password" placeholder="Crea una contraseña" autocomplete="new-password" minlength="6" required>
 <button class="primary" id="register-button" type="submit">Crear cuenta</button>
 </form>
-<hr>
-<h3>Iniciar sesión</h3>
+<hr><h3>Iniciar sesión</h3>
 <form id="login-form">
 <input type="email" id="login-email" placeholder="Tu correo electrónico" autocomplete="email" required>
 <input type="password" id="login-password" placeholder="Tu contraseña" autocomplete="current-password" required>
@@ -64,277 +71,255 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <p id="auth-message" class="auth-message"></p>
 </section>
 <section class="card" id="account-area">
-<h3>¡Bienvenido a Red Star! ★</h3>
-<p id="user-email"></p>
+<h3>¡Bienvenido a Red Star! ★</h3><p id="user-email"></p>
 <button class="secondary" id="logout-button">Cerrar sesión</button>
 </section>
-
 <section id="home" class="page active">
-<div class="welcome">
-<h2>Bienvenido a <span>Red Star</span> ★</h2>
-<p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p>
-</div>
-<div class="card" id="composer">
-<h3>¿Qué estás pensando?</h3>
+<div class="welcome"><h2>Bienvenido a <span>Red Star</span> ★</h2>
+<p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p></div>
+<div class="card" id="composer"><h3>¿Qué estás pensando?</h3>
 <textarea id="postInput" placeholder="Comparte algo con el mundo..." maxlength="5000"></textarea>
 <button class="primary" id="publish-button" onclick="publish()">Publicar ★</button>
 <p class="muted" id="publish-message">Inicia sesión para publicar. Cualquier visitante puede leer las publicaciones.</p>
 </div>
 <div id="feed"><p class="status">Cargando publicaciones...</p></div>
 </section>
-
-<section id="explore" class="page">
-<div class="card">
-<h2>Explorar</h2>
-<input id="search" placeholder="Buscar publicaciones..." oninput="searchPosts()">
-<div id="searchResults"></div>
-</div>
-</section>
-
-<section id="messages" class="page">
-<div class="card"><h2>Mensajes</h2><p>La mensajería privada se incorporará en una próxima etapa.</p></div>
-</section>
-
-<section id="profile" class="page">
-<div class="card">
-<div class="avatar">★</div><h2>Mi perfil</h2>
-<p id="profile-info">Inicia sesión para consultar tu cuenta.</p>
-<p class="muted">Los perfiles completos se incorporarán en una próxima etapa.</p>
-<strong id="postCount">0 publicaciones creadas</strong>
-</div>
-</section>
+<section id="explore" class="page"><div class="card"><h2>Explorar</h2>
+<input id="search" placeholder="Buscar publicaciones..." oninput="searchPosts()"><div id="searchResults"></div></div></section>
+<section id="messages" class="page"><div class="card"><h2>Mensajes</h2><p>La mensajería privada se incorporará en una próxima etapa.</p></div></section>
+<section id="profile" class="page"><div class="card"><div class="avatar">★</div><h2>Mi perfil</h2>
+<p id="profile-info">Inicia sesión para consultar tu cuenta.</p><p class="muted">Los perfiles completos se incorporarán en una próxima etapa.</p>
+<strong id="postCount">0 publicaciones creadas</strong></div></section>
 </main>
 <footer>RED STAR ★ · Conectando personas</footer>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 const redStarClient = window.supabase.createClient(
   "https://exdexghqkwoypkolmhdl.supabase.co",
   "sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS"
 );
-
 let currentUser = null;
 let allPosts = [];
-
+let allComments = [];
+let postLikes = [];
+let commentLikes = [];
 const authArea = document.getElementById("auth-area");
 const accountArea = document.getElementById("account-area");
 const authMessage = document.getElementById("auth-message");
 
-function showMessage(message, color) {
-  authMessage.textContent = message;
-  authMessage.style.color = color || "#333";
-}
-
-function showPage(id, button) {
-  document.querySelectorAll(".page").forEach(page => page.classList.remove("active"));
+function showMessage(message,color){authMessage.textContent=message;authMessage.style.color=color||"#333";}
+function showPage(id,button){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
   document.getElementById(id).classList.add("active");
-  document.querySelectorAll("nav button").forEach(item => item.classList.remove("active"));
+  document.querySelectorAll("nav button").forEach(b=>b.classList.remove("active"));
   button.classList.add("active");
-  if (id === "explore") searchPosts();
+  if(id==="explore") searchPosts();
 }
-
-document.getElementById("register-form").addEventListener("submit", async event => {
+document.getElementById("register-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const button = document.getElementById("register-button");
-  const email = document.getElementById("register-email").value.trim();
-  const password = document.getElementById("register-password").value;
-  button.disabled = true;
-  button.textContent = "Registrando...";
-  showMessage("Estamos creando tu cuenta...", "#333");
-  try {
-    const {data,error} = await redStarClient.auth.signUp({
-      email,password,
-      options:{emailRedirectTo:window.location.origin + window.location.pathname}
-    });
+  const button=document.getElementById("register-button");
+  const email=document.getElementById("register-email").value.trim();
+  const password=document.getElementById("register-password").value;
+  button.disabled=true;button.textContent="Registrando...";
+  showMessage("Estamos creando tu cuenta...","#333");
+  try{
+    const {data,error}=await redStarClient.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+window.location.pathname}});
     if(error) throw error;
-    showMessage(data.session ? "¡Cuenta creada! Ya puedes participar." :
-      "Registro realizado. Revisa tu correo para confirmar la cuenta.","green");
+    showMessage(data.session?"¡Cuenta creada! Ya puedes participar.":"Registro realizado. Revisa tu correo para confirmar la cuenta.","green");
     document.getElementById("register-form").reset();
-  } catch(error) {
-    console.error(error);
-    showMessage("No se pudo crear la cuenta: " + error.message,"red");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Crear cuenta";
-  }
+  }catch(error){console.error(error);showMessage("No se pudo crear la cuenta: "+error.message,"red");}
+  finally{button.disabled=false;button.textContent="Crear cuenta";}
 });
-
-document.getElementById("login-form").addEventListener("submit", async event => {
+document.getElementById("login-form").addEventListener("submit",async event=>{
   event.preventDefault();
-  const button = document.getElementById("login-button");
-  const email = document.getElementById("login-email").value.trim();
-  const password = document.getElementById("login-password").value;
-  button.disabled = true;
-  button.textContent = "Entrando...";
-  showMessage("Comprobando tus datos...","#333");
-  try {
-    const {error} = await redStarClient.auth.signInWithPassword({email,password});
+  const button=document.getElementById("login-button");
+  const email=document.getElementById("login-email").value.trim();
+  const password=document.getElementById("login-password").value;
+  button.disabled=true;button.textContent="Entrando...";showMessage("Comprobando tus datos...","#333");
+  try{
+    const {error}=await redStarClient.auth.signInWithPassword({email,password});
     if(error) throw error;
-    showMessage("¡Inicio de sesión correcto!","green");
-    document.getElementById("login-form").reset();
-  } catch(error) {
-    console.error(error);
-    showMessage("No se pudo iniciar sesión: " + error.message,"red");
-  } finally {
-    button.disabled = false;
-    button.textContent = "Entrar";
-  }
+    showMessage("¡Inicio de sesión correcto!","green");document.getElementById("login-form").reset();
+  }catch(error){console.error(error);showMessage("No se pudo iniciar sesión: "+error.message,"red");}
+  finally{button.disabled=false;button.textContent="Entrar";}
 });
-
-document.getElementById("logout-button").addEventListener("click", async () => {
-  const {error} = await redStarClient.auth.signOut();
-  if(error) showMessage("Error al cerrar sesión: " + error.message,"red");
+document.getElementById("logout-button").addEventListener("click",async()=>{
+  const {error}=await redStarClient.auth.signOut();
+  if(error) showMessage("Error al cerrar sesión: "+error.message,"red");
   else showMessage("Has cerrado sesión.","#333");
 });
-
-redStarClient.auth.onAuthStateChange((event,session) => {
-  currentUser = session && session.user ? session.user : null;
-  authArea.style.display = currentUser ? "none" : "block";
-  accountArea.style.display = currentUser ? "block" : "none";
-  document.getElementById("user-email").textContent =
-    currentUser ? "Sesión iniciada como: " + currentUser.email : "";
-  document.getElementById("profile-info").textContent =
-    currentUser ? "Cuenta: " + currentUser.email : "Inicia sesión para consultar tu cuenta.";
-  document.getElementById("publish-message").textContent =
-    currentUser ? "Tu publicación será visible para todos los visitantes." :
-    "Inicia sesión para publicar. Cualquier visitante puede leer las publicaciones.";
-  document.getElementById("publish-button").disabled = !currentUser;
+redStarClient.auth.onAuthStateChange((event,session)=>{
+  currentUser=session&&session.user?session.user:null;
+  updateAuthUI();
   loadPosts();
 });
-
-async function loadPosts() {
-  const feed = document.getElementById("feed");
-  feed.innerHTML = '<p class="status">Cargando publicaciones...</p>';
-  const {data,error} = await redStarClient
-    .from("posts")
-    .select("id,user_id,content,created_at")
-    .order("created_at",{ascending:false})
-    .limit(100);
-
-  if(error) {
-    console.error(error);
-    feed.innerHTML = '<div class="card"><p>No se pudieron cargar las publicaciones.</p><p class="muted">Es posible que falte habilitar la lectura pública en las políticas de Supabase. No cambies otras políticas todavía.</p></div>';
-    return;
-  }
-  allPosts = data || [];
-  renderPosts(allPosts,feed);
-  updatePostCount();
+function updateAuthUI(){
+  authArea.style.display=currentUser?"none":"block";
+  accountArea.style.display=currentUser?"block":"none";
+  document.getElementById("user-email").textContent=currentUser?"Sesión iniciada como: "+currentUser.email:"";
+  document.getElementById("profile-info").textContent=currentUser?"Cuenta: "+currentUser.email:"Inicia sesión para consultar tu cuenta.";
+  document.getElementById("publish-message").textContent=currentUser?"Tu publicación será visible para todos los visitantes.":"Inicia sesión para publicar. Cualquier visitante puede leer las publicaciones.";
+  document.getElementById("publish-button").disabled=!currentUser;
 }
-
-function renderPosts(posts,container) {
-  container.innerHTML = "";
-  if(!posts.length) {
-    container.innerHTML = '<div class="card"><p>Aún no hay publicaciones. ¡Sé parte de las primeras voces de Red Star!</p></div>';
-    return;
+async function loadPosts(){
+  const feed=document.getElementById("feed");
+  feed.innerHTML='<p class="status">Cargando publicaciones...</p>';
+  try{
+    const [p,c,l,cl]=await Promise.all([
+      redStarClient.from("posts").select("id,user_id,content,created_at").order("created_at",{ascending:false}).limit(100),
+      redStarClient.from("comments").select("id,post_id,user_id,parent_id,content,created_at").order("created_at",{ascending:true}).limit(1000),
+      redStarClient.from("post_likes").select("id,post_id,user_id"),
+      redStarClient.from("comment_likes").select("id,comment_id,user_id")
+    ]);
+    if(p.error) throw p.error;
+    allPosts=p.data||[];
+    allComments=c.error?[]:(c.data||[]);
+    postLikes=l.error?[]:(l.data||[]);
+    commentLikes=cl.error?[]:(cl.data||[]);
+    renderPosts(allPosts,feed);updatePostCount();
+    if(c.error) console.warn("No se pudieron leer comentarios:",c.error.message);
+    if(l.error) console.warn("No se pudieron leer Me gusta:",l.error.message);
+    if(cl.error) console.warn("No se pudieron leer reacciones de comentarios:",cl.error.message);
+  }catch(error){
+    console.error(error);
+    feed.innerHTML='<div class="card"><p>No se pudieron cargar las publicaciones.</p><p class="muted">'+escapeHTML(error.message)+'</p></div>';
   }
-  posts.forEach(post => {
-    const article = document.createElement("article");
-    article.className = "card";
-    const head = document.createElement("div");
-    head.className = "post-head";
-    const avatar = document.createElement("div");
-    avatar.className = "avatar";
-    avatar.textContent = "★";
-    const identity = document.createElement("div");
-    const name = document.createElement("strong");
-    name.textContent = "Usuario de Red Star";
-    const date = document.createElement("div");
-    date.className = "muted";
-    date.textContent = formatDate(post.created_at);
-    identity.append(name,date);
-    head.append(avatar,identity);
-
-    const content = document.createElement("p");
-    content.className = "post-text";
-    content.textContent = post.content || "";
+}
+function renderPosts(posts,container){
+  container.innerHTML="";
+  if(!posts.length){container.innerHTML='<div class="card"><p>Aún no hay publicaciones. ¡Sé parte de las primeras voces de Red Star!</p></div>';return;}
+  posts.forEach(post=>{
+    const article=document.createElement("article");article.className="card";
+    const head=document.createElement("div");head.className="post-head";
+    const avatar=document.createElement("div");avatar.className="avatar";avatar.textContent="★";
+    const identity=document.createElement("div");
+    const name=document.createElement("strong");name.textContent="Usuario de Red Star";
+    const date=document.createElement("div");date.className="muted";date.textContent=formatDate(post.created_at);
+    identity.append(name,date);head.append(avatar,identity);
+    const content=document.createElement("p");content.className="post-text";content.textContent=post.content||"";
     article.append(head,content);
-
-    if(currentUser && currentUser.id === post.user_id) {
-      const remove = document.createElement("button");
-      remove.className = "secondary";
-      remove.textContent = "Eliminar mi publicación";
-      remove.addEventListener("click",() => deletePost(post.id));
-      article.append(remove);
+    if(currentUser&&currentUser.id===post.user_id){
+      const remove=document.createElement("button");remove.className="secondary";remove.textContent="Eliminar mi publicación";
+      remove.addEventListener("click",()=>deletePost(post.id));article.append(remove);
     }
-    container.append(article);
+    const actions=document.createElement("div");actions.className="actions";
+    const likesForPost=postLikes.filter(x=>x.post_id===post.id);
+    const iLike=!!currentUser&&likesForPost.some(x=>x.user_id===currentUser.id);
+    const likeButton=document.createElement("button");likeButton.className=iLike?"liked":"";
+    likeButton.textContent=(iLike?"♥":"♡")+" Me gusta ("+likesForPost.length+")";
+    likeButton.addEventListener("click",()=>togglePostLike(post.id));actions.append(likeButton);
+    const commentCount=allComments.filter(x=>x.post_id===post.id).length;
+    const commentLabel=document.createElement("button");commentLabel.textContent="💬 Comentar ("+commentCount+")";
+    commentLabel.addEventListener("click",()=>{const box=article.querySelector(".comment-input");if(box)box.focus();});actions.append(commentLabel);
+    const share=document.createElement("button");share.textContent="↗ Compartir";
+    share.addEventListener("click",()=>sharePost(post));actions.append(share);
+    article.append(actions);
+    const commentArea=document.createElement("div");commentArea.className="comment-area";
+    const topComments=allComments.filter(x=>x.post_id===post.id&&!x.parent_id);
+    topComments.forEach(comment=>commentArea.append(renderComment(comment,post.id)));
+    const form=document.createElement("form");form.className="comment-form";
+    const input=document.createElement("input");input.className="comment-input";input.placeholder=currentUser?"Escribe un comentario...":"Inicia sesión para comentar";input.maxLength=2000;input.disabled=!currentUser;
+    const send=document.createElement("button");send.className="primary";send.textContent="Enviar";send.type="submit";send.disabled=!currentUser;
+    form.append(input,send);form.addEventListener("submit",e=>{e.preventDefault();createComment(post.id,input.value,null);input.value="";});
+    commentArea.append(form);
+    if(!currentUser){const hint=document.createElement("p");hint.className="muted";hint.textContent="Inicia sesión para dar Me gusta o comentar.";commentArea.append(hint);}
+    article.append(commentArea);container.append(article);
   });
 }
-
-function formatDate(value) {
-  if(!value) return "Fecha no disponible";
-  return new Date(value).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"});
-}
-
-async function publish() {
-  if(!currentUser) {
-    alert("Para publicar debes iniciar sesión.");
-    return;
+function renderComment(comment,postId){
+  const wrap=document.createElement("div");wrap.className="comment";
+  const author=document.createElement("strong");author.textContent="Usuario de Red Star";
+  const date=document.createElement("span");date.className="muted";date.textContent=" · "+formatDate(comment.created_at);
+  const text=document.createElement("p");text.className="comment-text";text.textContent=comment.content||"";
+  wrap.append(author,date,text);
+  const actions=document.createElement("div");actions.className="comment-actions";
+  const likes=commentLikes.filter(x=>x.comment_id===comment.id);
+  const liked=!!currentUser&&likes.some(x=>x.user_id===currentUser.id);
+  const like=document.createElement("button");like.className=liked?"liked":"";
+  like.textContent=(liked?"♥":"♡")+" Me gusta ("+likes.length+")";like.addEventListener("click",()=>toggleCommentLike(comment.id));like.disabled=!currentUser;
+  const reply=document.createElement("button");reply.textContent="Responder";reply.disabled=!currentUser;
+  actions.append(like,reply);
+  if(currentUser&&currentUser.id===comment.user_id){
+    const del=document.createElement("button");del.textContent="Eliminar";del.addEventListener("click",()=>deleteComment(comment.id));actions.append(del);
   }
-  const input = document.getElementById("postInput");
-  const content = input.value.trim();
-  const button = document.getElementById("publish-button");
-  if(!content) {
-    alert("Escribe algo antes de publicar.");
-    return;
-  }
-  button.disabled = true;
-  button.textContent = "Publicando...";
-  try {
-    const {error} = await redStarClient.from("posts").insert({
-      user_id:currentUser.id,
-      content:content,
-      media_url:null,
-      media_type:null
-    });
-    if(error) throw error;
-    input.value = "";
-    await loadPosts();
-  } catch(error) {
-    console.error(error);
-    alert("No se pudo publicar: " + error.message);
-  } finally {
-    button.disabled = false;
-    button.textContent = "Publicar ★";
-  }
+  wrap.append(actions);
+  const replies=allComments.filter(x=>x.parent_id===comment.id);
+  if(replies.length){const list=document.createElement("div");list.className="reply-list";replies.forEach(r=>list.append(renderComment(r,postId)));wrap.append(list);}
+  const replyForm=document.createElement("form");replyForm.className="comment-form hidden";
+  const input=document.createElement("input");input.placeholder="Escribe tu respuesta...";input.maxLength=2000;
+  const send=document.createElement("button");send.type="submit";send.className="primary";send.textContent="Responder";
+  replyForm.append(input,send);replyForm.addEventListener("submit",e=>{e.preventDefault();createComment(postId,input.value,comment.id);});
+  reply.addEventListener("click",()=>replyForm.classList.toggle("hidden"));
+  wrap.append(replyForm);
+  return wrap;
 }
-
-async function deletePost(postId) {
-  if(!currentUser || !confirm("¿Seguro que quieres eliminar esta publicación?")) return;
-  const {error} = await redStarClient.from("posts").delete()
-    .eq("id",postId).eq("user_id",currentUser.id);
-  if(error) {
-    alert("No se pudo eliminar: " + error.message);
-    return;
-  }
-  await loadPosts();
+function formatDate(value){if(!value)return "Fecha no disponible";return new Date(value).toLocaleString("es-CO",{dateStyle:"medium",timeStyle:"short"});}
+async function publish(){
+  if(!currentUser){alert("Para publicar debes iniciar sesión.");return;}
+  const input=document.getElementById("postInput");const content=input.value.trim();const button=document.getElementById("publish-button");
+  if(!content){alert("Escribe algo antes de publicar.");return;}
+  button.disabled=true;button.textContent="Publicando...";
+  try{
+    const {error}=await redStarClient.from("posts").insert({user_id:currentUser.id,content,media_url:null,media_type:null});
+    if(error) throw error;input.value="";await loadPosts();
+  }catch(error){console.error(error);alert("No se pudo publicar: "+error.message);}
+  finally{button.disabled=false;button.textContent="Publicar ★";}
 }
-
-function updatePostCount() {
-  const mine = currentUser ? allPosts.filter(post => post.user_id === currentUser.id).length : 0;
-  document.getElementById("postCount").textContent = mine + " publicaciones creadas";
+async function deletePost(postId){
+  if(!currentUser||!confirm("¿Seguro que quieres eliminar esta publicación?"))return;
+  const {error}=await redStarClient.from("posts").delete().eq("id",postId).eq("user_id",currentUser.id);
+  if(error){alert("No se pudo eliminar: "+error.message);return;}await loadPosts();
 }
-
-function searchPosts() {
-  const term = document.getElementById("search").value.trim().toLowerCase();
-  const results = document.getElementById("searchResults");
-  const matches = allPosts.filter(post => (post.content || "").toLowerCase().includes(term));
-  renderPosts(matches,results);
+async function createComment(postId,content,parentId){
+  if(!currentUser){alert("Inicia sesión para comentar.");return;}
+  content=content.trim();if(!content){alert("Escribe un comentario.");return;}
+  const {error}=await redStarClient.from("comments").insert({post_id:postId,user_id:currentUser.id,parent_id:parentId,content,comment_type:"text"});
+  if(error){alert("No se pudo enviar el comentario: "+error.message);return;}await loadPosts();
 }
-
-redStarClient.auth.getSession().then(({data,error}) => {
-  if(error) console.error(error);
-  currentUser = data && data.session ? data.session.user : null;
-  authArea.style.display = currentUser ? "none" : "block";
-  accountArea.style.display = currentUser ? "block" : "none";
-  document.getElementById("user-email").textContent =
-    currentUser ? "Sesión iniciada como: " + currentUser.email : "";
-  document.getElementById("profile-info").textContent =
-    currentUser ? "Cuenta: " + currentUser.email : "Inicia sesión para consultar tu cuenta.";
-  document.getElementById("publish-button").disabled = !currentUser;
-  document.getElementById("publish-message").textContent =
-    currentUser ? "Tu publicación será visible para todos los visitantes." :
-    "Inicia sesión para publicar. Cualquier visitante puede leer las publicaciones.";
-  loadPosts();
+async function deleteComment(commentId){
+  if(!currentUser||!confirm("¿Eliminar este comentario?"))return;
+  const {error}=await redStarClient.from("comments").delete().eq("id",commentId).eq("user_id",currentUser.id);
+  if(error){alert("No se pudo eliminar: "+error.message);return;}await loadPosts();
+}
+async function togglePostLike(postId){
+  if(!currentUser){alert("Inicia sesión para dar Me gusta.");return;}
+  const existing=postLikes.find(x=>x.post_id===postId&&x.user_id===currentUser.id);
+  let result;
+  if(existing) result=await redStarClient.from("post_likes").delete().eq("id",existing.id).eq("user_id",currentUser.id);
+  else result=await redStarClient.from("post_likes").insert({post_id:postId,user_id:currentUser.id});
+  if(result.error){alert("No se pudo actualizar Me gusta: "+result.error.message);return;}await loadPosts();
+}
+async function toggleCommentLike(commentId){
+  if(!currentUser){alert("Inicia sesión para reaccionar.");return;}
+  const existing=commentLikes.find(x=>x.comment_id===commentId&&x.user_id===currentUser.id);
+  let result;
+  if(existing) result=await redStarClient.from("comment_likes").delete().eq("id",existing.id).eq("user_id",currentUser.id);
+  else result=await redStarClient.from("comment_likes").insert({comment_id:commentId,user_id:currentUser.id});
+  if(result.error){alert("No se pudo actualizar la reacción: "+result.error.message);return;}await loadPosts();
+}
+async function sharePost(post){
+  const text="Mira esta publicación en Red Star: "+(post.content||"");
+  const url=window.location.origin+window.location.pathname;
+  try{
+    if(navigator.share) await navigator.share({title:"Red Star",text,url});
+    else if(navigator.clipboard&&navigator.clipboard.writeText){await navigator.clipboard.writeText(text+" "+url);alert("Enlace copiado. Ya puedes compartirlo.");}
+    else prompt("Copia este texto para compartir:",text+" "+url);
+  }catch(error){if(error.name!=="AbortError")alert("No se pudo abrir la opción de compartir.");}
+}
+function updatePostCount(){
+  const mine=currentUser?allPosts.filter(p=>p.user_id===currentUser.id).length:0;
+  document.getElementById("postCount").textContent=mine+" publicaciones creadas";
+}
+function searchPosts(){
+  const term=document.getElementById("search").value.trim().toLowerCase();
+  const matches=allPosts.filter(p=>(p.content||"").toLowerCase().includes(term));
+  renderPosts(matches,document.getElementById("searchResults"));
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));}
+redStarClient.auth.getSession().then(({data,error})=>{
+  if(error)console.error(error);
+  currentUser=data&&data.session?data.session.user:null;
+  updateAuthUI();loadPosts();
 });
 </script>
 </body>
