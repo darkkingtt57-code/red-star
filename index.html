@@ -24,8 +24,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .primary,.secondary{border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
 .primary{background:var(--red);color:#fff}
 .secondary{background:var(--black);color:#fff}
-.page{display:none}
-.page.active{display:block}
+.page{display:none}.page.active{display:block}
 .muted{color:var(--muted);font-size:12px}
 .post-head,.profile-top{display:flex;align-items:center;gap:10px;margin-bottom:10px}
 .avatar{width:46px;height:46px;min-width:46px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:bold;object-fit:cover;overflow:hidden}
@@ -49,8 +48,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 .file-button{display:inline-block;background:var(--black);color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold;margin:5px 0 12px}
 .status{font-size:13px;line-height:1.4}
 @media(max-width:420px){nav button{font-size:12px;padding:8px 3px}.stats{gap:15px}}
-</style>
-</head>
+</style></head>
 <body>
 <header>★ RED <span>STAR</span></header>
 <nav>
@@ -79,6 +77,9 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </section>
 
 <section class="card" id="account" style="display:none">
+<span id="account-email"></span>
+<button class="secondary" onclick="logout()">Cerrar sesión</button>
+</section><section class="card" id="account" style="display:none">
 <span id="account-email"></span>
 <button class="secondary" onclick="logout()">Cerrar sesión</button>
 </section>
@@ -115,6 +116,12 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <p>La mensajería privada llegará en una próxima etapa.</p>
 </div>
 </section>
+<section id="messages" class="page">
+<div class="card">
+<h2>Mensajes</h2>
+<p>La mensajería privada llegará en una próxima etapa.</p>
+</div>
+</section>
 
 <section id="profile" class="page">
 <div class="card">
@@ -130,7 +137,6 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </div>
 <p id="my-bio">Añade una descripción.</p>
 </div>
-
 <div class="card">
 <h3>Editar perfil</h3>
 <form id="edit-profile">
@@ -141,7 +147,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <label>Foto de perfil</label>
 <img id="avatar-preview" class="avatar-preview" alt="Vista previa de foto de perfil" src="" style="display:none">
 <label class="file-button" for="avatar-file">Elegir foto de la galería</label>
-<input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp,image/gif" hidden>
+<input id="avatar-file" type="file" accept="image/jpeg,image/png,image/webp" hidden>
 <p id="avatar-msg" class="muted status">Selecciona una imagen de tu celular. Se subirá al guardar el perfil.</p>
 <label for="avatar-url">O enlace de foto (opcional)</label>
 <input id="avatar-url" type="url" placeholder="https://...">
@@ -153,9 +159,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </div>
 
 <div class="card"><h3>Mis publicaciones</h3><div id="my-feed"></div></div>
-</section>
-
-<section id="other-profile" class="hidden">
+</section><section id="other-profile" class="hidden">
 <div class="card">
 <button class="secondary" onclick="closeOther()">← Volver</button>
 <div class="profile-top" style="margin-top:15px">
@@ -177,9 +181,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
-'use strict';
-
-const SUPABASE_URL = 'https://exdexghqkwoypkolmhdl.supabase.co';
+'use strict';const SUPABASE_URL = 'https://exdexghqkwoypkolmhdl.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS';
 const STORAGE_BUCKET = 'red-star-media';
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -209,9 +211,7 @@ function page(id, button) {
   if (button) button.classList.add('active');
   $('other-profile').classList.add('hidden');
   if (id === 'profile') loadMyProfile();
-}
-
-function setMessage(id, message, isError) {
+}function setMessage(id, message, isError) {
   const el = $(id);
   el.textContent = message || '';
   el.style.color = isError ? '#c62828' : '';
@@ -243,9 +243,7 @@ $('login').addEventListener('submit', async event => {
 async function logout() {
   const {error} = await db.auth.signOut();
   if (error) alert('No se pudo cerrar sesión: ' + error.message);
-}
-
-db.auth.onAuthStateChange((_event, session) => {
+}db.auth.onAuthStateChange((_event, session) => {
   user = session?.user || null;
   updateUI();
   loadAll();
@@ -275,8 +273,7 @@ async function loadAll() {
       db.from('comment_likes').select('id,comment_id,user_id'),
       user ? db.from('profiles').select('id,username,display_name,avatar_url,bio') : Promise.resolve({data:[]}),
       user ? db.from('follows').select('follower_id,following_id') : Promise.resolve({data:[]})
-    ]);
-    const [p,c,l,cl,pr,fo] = results;
+    ]);const [p,c,l,cl,pr,fo] = results;
     if (p.error) throw p.error;
     if (c.error) throw c.error;
     if (l.error) throw l.error;
@@ -313,9 +310,7 @@ function makeAvatar(profile) {
     return image;
   }
   return makeInitialAvatar(profile);
-}
-
-function makeInitialAvatar(profile) {
+}function makeInitialAvatar(profile) {
   const element = document.createElement('div');
   element.className = 'avatar';
   element.textContent = (profile?.display_name || profile?.username || '★').slice(0,1).toUpperCase();
@@ -349,8 +344,7 @@ function renderPosts(list, box) {
     date.textContent = dt(post.created_at);
     info.append(display, handle, date);
     head.append(info);
-
-    const body = document.createElement('p');
+const body = document.createElement('p');
     body.className = 'post-text';
     body.textContent = post.content || '';
     card.append(head, body);
@@ -387,8 +381,7 @@ function renderPosts(list, box) {
     area.className = 'comment-area';
     comments.filter(item => item.post_id === post.id && !item.parent_id)
       .forEach(comment => area.append(renderComment(comment, post.id)));
-
-    const form = document.createElement('form');
+const form = document.createElement('form');
     form.className = 'comment-form';
     const input = document.createElement('input');
     input.placeholder = user ? 'Escribe un comentario...' : 'Inicia sesión para comentar';
@@ -430,8 +423,7 @@ function renderComment(comment, postId) {
   likeButton.disabled = !user;
   likeButton.onclick = () => toggleCommentLike(comment.id);
   actions.append(likeButton);
-
-  const replyButton = document.createElement('button');
+const replyButton = document.createElement('button');
   replyButton.textContent = 'Responder';
   replyButton.disabled = !user;
   actions.append(replyButton);
@@ -470,23 +462,7 @@ function renderComment(comment, postId) {
     box.append(replyList);
   }
   return box;
-}
-
-async function publish() {
-  if (!user) return alert('Inicia sesión para publicar.');
-  const content = $('post-input').value.trim();
-  if (!content) return;
-  $('publish-btn').disabled = true;
-  const {error} = await db.from('posts').insert({user_id:user.id, content});
-  $('publish-btn').disabled = false;
-  if (error) alert('No se pudo publicar: ' + error.message);
-  else {
-    $('post-input').value = '';
-    await loadAll();
-  }
-}
-
-async function deletePost(id) {
+}async function deletePost(id) {
   if (!user || !confirm('¿Eliminar publicación?')) return;
   const {error} = await db.from('posts').delete().eq('id', id).eq('user_id', user.id);
   if (error) alert('No se pudo eliminar: ' + error.message);
@@ -519,9 +495,7 @@ async function toggleLike(id) {
     : await db.from('post_likes').insert({post_id:id, user_id:user.id});
   if (result.error) alert(result.error.message);
   else await loadAll();
-}
-
-async function toggleCommentLike(id) {
+}async function toggleCommentLike(id) {
   if (!user) return alert('Inicia sesión para reaccionar.');
   const old = commentLikes.find(item => item.comment_id === id && item.user_id === user.id);
   const result = old
@@ -530,6 +504,7 @@ async function toggleCommentLike(id) {
   if (result.error) alert(result.error.message);
   else await loadAll();
 }
+
 async function sharePost(post) {
   const url = location.origin + location.pathname;
   try {
@@ -544,9 +519,7 @@ async function sharePost(post) {
   } catch (error) {
     if (error.name !== 'AbortError') alert('No se pudo compartir.');
   }
-}
-
-function searchPosts() {
+}function searchPosts() {
   const query = $('post-search').value.toLowerCase().trim();
   renderPosts(posts.filter(post => (post.content || '').toLowerCase().includes(query)), $('search-results'));
 }
@@ -568,7 +541,8 @@ async function searchPeople() {
   if (error) {
     $('people-results').textContent = 'Error: ' + error.message;
     return;
-  }$('people-results').innerHTML = '';
+  }
+  $('people-results').innerHTML = '';
   (data || []).filter(profile => profile.id !== user.id).forEach(profile => {
     const row = document.createElement('div');
     row.className = 'user-row';
@@ -582,9 +556,7 @@ async function searchPeople() {
     $('people-results').append(row);
   });
   if (!$('people-results').children.length) $('people-results').textContent = 'No se encontraron personas.';
-}
-
-async function loadMyProfile() {
+}async function loadMyProfile() {
   if (!user) return;
   const [profileResult, followResult] = await Promise.all([
     db.from('profiles').select('*').eq('id', user.id).maybeSingle(),
@@ -603,7 +575,8 @@ async function loadMyProfile() {
     setMessage('profile-msg', 'No se encontró tu perfil automático. Avísanos para revisar la configuración.', true);
     return;
   }
-const followRows = followResult.data || [];
+
+  const followRows = followResult.data || [];
   $('display-name').value = profile.display_name || '';
   $('username').value = profile.username || '';
   $('avatar-url').value = profile.avatar_url || '';
@@ -619,7 +592,6 @@ const followRows = followResult.data || [];
   $('my-following').textContent = followRows.filter(row => row.follower_id === user.id).length;
   renderPosts(posts.filter(post => post.user_id === user.id), $('my-feed'));
 }
-
 $('avatar-file').addEventListener('change', event => {
   const file = event.target.files?.[0] || null;
   selectedAvatarFile = file;
@@ -628,12 +600,19 @@ $('avatar-file').addEventListener('change', event => {
     setMessage('avatar-msg', 'No se seleccionó ninguna imagen.');
     return;
   }
-  if (!['image/jpeg','image/png','image/webp','image/gif'].includes(file.type)) {
+  if (!['image/jpeg','image/png','image/webp'].includes(file.type)) {
     selectedAvatarFile = null;
     event.target.value = '';
-    setMessage('avatar-msg', 'Formato no admitido. Elige JPG, PNG, WEBP o GIF.', true);
+    setMessage('avatar-msg', 'Formato no admitido. Elige JPG, PNG o WEBP.', true);
     return;
-  }const previewUrl = URL.createObjectURL(file);
+  }
+  if (file.size > 5 * 1024 * 1024) {
+    selectedAvatarFile = null;
+    event.target.value = '';
+    setMessage('avatar-msg', 'La imagen debe pesar menos de 5 MB.', true);
+    return;
+  }
+  const previewUrl = URL.createObjectURL(file);
   $('avatar-preview').src = previewUrl;
   $('avatar-preview').style.display = 'block';
   $('avatar-url').value = '';
@@ -642,10 +621,10 @@ $('avatar-file').addEventListener('change', event => {
 
 async function uploadAvatar(file) {
   const extensionFromName = file.name.includes('.') ? file.name.split('.').pop().toLowerCase() : '';
-  const allowedExtensions = ['jpg','jpeg','png','webp','gif'];
+  const allowedExtensions = ['jpg','jpeg','png','webp'];
   const extension = allowedExtensions.includes(extensionFromName)
     ? extensionFromName
-    : ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp','image/gif':'gif'}[file.type] || 'jpg');
+    : ({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type] || 'jpg');
   const safeName = 'avatar-' + Date.now() + '-' + Math.random().toString(36).slice(2, 9) + '.' + extension;
   const path = user.id + '/avatars/' + safeName;
 
@@ -654,9 +633,7 @@ async function uploadAvatar(file) {
     upsert:false,
     contentType:file.type
   });
-  if (uploadError) throw uploadError;
-
-  const {data} = db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+  if (uploadError) throw uploadError;const {data} = db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
   if (!data?.publicUrl) throw new Error('No se pudo obtener el enlace público de la imagen.');
   return data.publicUrl;
 }
@@ -690,8 +667,7 @@ $('edit-profile').addEventListener('submit', async event => {
       username,
       avatar_url:avatarUrl,
       bio:$('bio').value.trim()
-    };
-    const {error} = await db.from('profiles').update(values).eq('id', user.id);
+    };const {error} = await db.from('profiles').update(values).eq('id', user.id);
     if (error) throw error;
 
     setMessage('profile-msg', '¡Perfil guardado correctamente!');
@@ -701,7 +677,9 @@ $('edit-profile').addEventListener('submit', async event => {
   } finally {
     saveButton.disabled = false;
   }
-});async function openOtherProfile(id) {
+});
+
+async function openOtherProfile(id) {
   if (!user) return alert('Inicia sesión para ver perfiles.');
   const [profileResult, followResult, postResult] = await Promise.all([
     db.from('profiles').select('*').eq('id', id).single(),
@@ -710,9 +688,7 @@ $('edit-profile').addEventListener('submit', async event => {
   ]);
   if (profileResult.error) return alert('No se pudo abrir el perfil: ' + profileResult.error.message);
   if (followResult.error) return alert('No se pudieron leer los seguidores: ' + followResult.error.message);
-  if (postResult.error) return alert('No se pudieron cargar las publicaciones: ' + postResult.error.message);
-
-  const profile = profileResult.data;
+  if (postResult.error) return alert('No se pudieron cargar las publicaciones: ' + postResult.error.message);const profile = profileResult.data;
   const followRows = followResult.data || [];
   $('other-name').textContent = profile.display_name || profile.username;
   $('other-handle').textContent = '@' + profile.username;
@@ -725,28 +701,79 @@ $('edit-profile').addEventListener('submit', async event => {
   $('other-following').textContent = followRows.filter(row => row.follower_id === id).length;
 
   const isFollowing = followRows.some(row => row.follower_id === user.id && row.following_id === id);
-  $('follow-btn').textContent = isFollowing ? 'Dejar de seguir' : 'Seguir';
-  $('follow-btn').onclick = () => toggleFollow(id, isFollowing);
+  const followButton = $('follow-btn');
+  followButton.disabled = false;
+  followButton.textContent = isFollowing ? 'Dejar de seguir' : 'Seguir';
+  followButton.onclick = () => toggleFollow(id);
   $('other-profile').classList.remove('hidden');
   document.querySelectorAll('.page').forEach(el => el.classList.remove('active'));
   renderPosts(postResult.data || [], $('other-feed'));
   window.scrollTo(0, 0);
 }
-async function toggleFollow(id, isFollowing) {
+
+async function toggleFollow(id) {
   if (!user) return alert('Inicia sesión para seguir personas.');
   if (id === user.id) return;
-  const result = isFollowing
-    ? await db.from('follows').delete().eq('follower_id', user.id).eq('following_id', id)
-    : await db.from('follows').insert({follower_id:user.id, following_id:id});
-  if (result.error) {
-    alert('No se pudo actualizar el seguimiento: ' + result.error.message);
-    return;
-  }
-  await loadAll();
-  await openOtherProfile(id);
-}
 
-function closeOther() {
+  const button = $('follow-btn');
+  if (button.disabled) return;
+
+  button.disabled = true;
+  const previousText = button.textContent;
+  button.textContent = 'Actualizando...';
+
+
+async function publish() {
+  if (!user) return alert('Inicia sesión para publicar.');
+  const content = $('post-input').value.trim();
+  if (!content) return;
+  $('publish-btn').disabled = true;
+  const {error} = await db.from('posts').insert({user_id:user.id, content});
+  $('publish-btn').disabled = false;
+  if (error) alert('No se pudo publicar: ' + error.message);
+  else {
+    $('post-input').value = '';
+    await loadAll();
+  }
+}try {
+    // Consultamos el estado real en la base de datos para evitar usar
+    // un estado antiguo del botón.
+    const {data: currentFollow, error: readError} = await db
+      .from('follows')
+      .select('id')
+      .eq('follower_id', user.id)
+      .eq('following_id', id)
+      .maybeSingle();
+
+    if (readError) throw new Error('No se pudo comprobar el seguimiento: ' + readError.message);
+
+    if (currentFollow) {
+      const {data: deletedRows, error: deleteError} = await db
+        .from('follows')
+        .delete()
+        .eq('id', currentFollow.id)
+        .select('id');
+
+      if (deleteError) throw new Error('No se pudo dejar de seguir: ' + deleteError.message);
+      if (!deletedRows || deletedRows.length === 0) {
+        throw new Error('La base de datos no permitió eliminar el seguimiento. Hay que revisar los permisos de la tabla follows.');
+      }
+    } else {
+      const {error: insertError} = await db
+        .from('follows')
+        .insert({follower_id:user.id, following_id:id});
+
+      if (insertError) throw new Error('No se pudo seguir a este usuario: ' + insertError.message);
+    }
+
+    await loadMyProfile();
+    await openOtherProfile(id);
+  } catch (error) {
+    button.disabled = false;
+    button.textContent = previousText;
+    alert(error.message || 'No se pudo actualizar el seguimiento.');
+  }
+}function closeOther() {
   $('other-profile').classList.add('hidden');
   $('profile').classList.add('active');
   document.querySelectorAll('nav button').forEach(button => button.classList.remove('active'));
