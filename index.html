@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Red Star</title>
+
 <style>
 :root {
   --red: #ed2939;
@@ -12,13 +13,16 @@
   --white: #ffffff;
   --gray: #f3f3f5;
 }
+
 * { box-sizing: border-box; }
+
 body {
   margin: 0;
   font-family: Arial, sans-serif;
   background: var(--gray);
   color: var(--black);
 }
+
 header {
   background: var(--black);
   color: white;
@@ -30,18 +34,15 @@ header {
   top: 0;
   z-index: 5;
 }
+
 .logo {
   font-size: 23px;
   font-weight: 900;
   letter-spacing: 1px;
 }
+
 .logo span { color: var(--red); }
-header button {
-  background: none;
-  color: white;
-  border: none;
-  font-size: 21px;
-}
+
 nav {
   display: flex;
   justify-content: space-around;
@@ -52,6 +53,7 @@ nav {
   top: 57px;
   z-index: 4;
 }
+
 nav button {
   background: none;
   border: none;
@@ -59,15 +61,18 @@ nav button {
   color: #555;
   padding: 5px;
 }
+
 nav button.active {
   color: var(--red);
   font-weight: bold;
 }
+
 main {
   max-width: 650px;
   margin: auto;
   padding: 14px;
 }
+
 .welcome {
   background: var(--black);
   color: white;
@@ -75,9 +80,11 @@ main {
   border-radius: 13px;
   margin-bottom: 15px;
 }
+
 .welcome h2 { margin: 0 0 8px; }
 .welcome span { color: var(--red); }
 .welcome p { color: #ccc; font-size: 14px; }
+
 .card {
   background: white;
   border-radius: 12px;
@@ -85,15 +92,21 @@ main {
   margin-bottom: 14px;
   box-shadow: 0 2px 8px #0000000b;
 }
-textarea {
+
+input, textarea {
   width: 100%;
+  padding: 12px;
   border: 1px solid #ddd;
   border-radius: 9px;
-  padding: 12px;
-  resize: vertical;
+  margin-bottom: 12px;
   font: inherit;
+}
+
+textarea {
+  resize: vertical;
   min-height: 75px;
 }
+
 .primary {
   background: var(--red);
   color: white;
@@ -101,14 +114,37 @@ textarea {
   padding: 11px 18px;
   border-radius: 8px;
   font-weight: bold;
-  margin-top: 9px;
+  margin-top: 5px;
+  cursor: pointer;
 }
+
+.secondary {
+  background: var(--black);
+  color: white;
+  border: none;
+  padding: 11px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.auth-message {
+  font-size: 14px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
 .post-head {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-bottom: 12px;
 }
+
 .avatar {
   background: var(--red);
   color: white;
@@ -119,43 +155,48 @@ textarea {
   place-items: center;
   font-weight: bold;
 }
+
 .muted { color: #888; font-size: 12px; }
 .post-text { line-height: 1.5; }
+
 .actions {
   border-top: 1px solid #eee;
   padding-top: 12px;
   display: flex;
   justify-content: space-around;
 }
+
 .actions button {
   border: none;
   background: none;
   color: #555;
   font-size: 14px;
+  cursor: pointer;
 }
+
 .actions button.liked { color: var(--red); }
-input {
-  width: 100%;
-  padding: 12px;
-  border: 1px solid #ddd;
-  border-radius: 9px;
-  margin-bottom: 12px;
-}
+
 footer {
   text-align: center;
   color: #999;
   padding: 25px;
   font-size: 12px;
 }
+
 .page { display: none; }
 .page.active { display: block; }
+
+#account-area {
+  display: none;
+}
 </style>
 </head>
+
 <body>
 
 <header>
   <div class="logo">★ RED <span>STAR</span></div>
-  <button onclick="alert('¡Bienvenido a Red Star!')">♧</button>
+  <div>★</div>
 </header>
 
 <nav>
@@ -167,51 +208,151 @@ footer {
 
 <main>
 
+<!-- REGISTRO E INICIO DE SESIÓN -->
+
+<section class="card" id="auth-area">
+
+  <h2>Únete a Red Star ★</h2>
+  <p>Regístrate o inicia sesión para acceder a tu cuenta.</p>
+
+  <h3>Crear cuenta</h3>
+
+  <form id="register-form">
+    <input
+      type="email"
+      id="register-email"
+      placeholder="Tu correo electrónico"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="password"
+      id="register-password"
+      placeholder="Crea una contraseña"
+      autocomplete="new-password"
+      minlength="6"
+      required
+    >
+
+    <button class="primary" id="register-button" type="submit">
+      Crear cuenta
+    </button>
+  </form>
+
+  <hr>
+
+  <h3>Iniciar sesión</h3>
+
+  <form id="login-form">
+    <input
+      type="email"
+      id="login-email"
+      placeholder="Tu correo electrónico"
+      autocomplete="email"
+      required
+    >
+
+    <input
+      type="password"
+      id="login-password"
+      placeholder="Tu contraseña"
+      autocomplete="current-password"
+      required
+    >
+
+    <button class="primary" id="login-button" type="submit">
+      Entrar
+    </button>
+  </form>
+
+  <p id="auth-message" class="auth-message"></p>
+
+</section>
+
+<!-- CUENTA CON SESIÓN INICIADA -->
+
+<section class="card" id="account-area">
+  <h3>¡Bienvenido a Red Star! ★</h3>
+  <p id="user-email"></p>
+  <button class="secondary" id="logout-button">
+    Cerrar sesión
+  </button>
+</section>
+
+<!-- INICIO -->
+
 <section id="home" class="page active">
+
   <div class="welcome">
     <h2>Bienvenido a <span>Red Star</span> ★</h2>
-    <p>Un mundo conectado. Comparte tus ideas, descubre personas y forma parte de una comunidad global.</p>
+    <p>
+      Un mundo conectado. Comparte tus ideas,
+      descubre personas y forma parte de una comunidad global.
+    </p>
   </div>
 
   <div class="card">
     <h3>¿Qué estás pensando?</h3>
-    <textarea id="postInput" placeholder="Comparte algo con el mundo..."></textarea>
+    <textarea id="postInput"
+      placeholder="Comparte algo con el mundo..."></textarea>
     <button class="primary" onclick="publish()">Publicar ★</button>
   </div>
 
   <div id="feed">
+
     <article class="card">
       <div class="post-head">
         <div class="avatar">RS</div>
         <div>
           <strong>Red Star</strong>
-          <div class="muted">Cuenta oficial · Publicación de bienvenida</div>
+          <div class="muted">Cuenta oficial · Bienvenida</div>
         </div>
       </div>
-      <p class="post-text">¡Nuestra comunidad comienza aquí! Un espacio para conectar, compartir y descubrir nuevas ideas. Bienvenidos a Red Star. ★</p>
+
+      <p class="post-text">
+        ¡Nuestra comunidad comienza aquí!
+        Un espacio para conectar, compartir y descubrir nuevas ideas.
+        Bienvenidos a Red Star. ★
+      </p>
+
       <div class="actions">
         <button onclick="like(this)">♡ Me gusta</button>
         <button onclick="comment()">♧ Comentar</button>
         <button onclick="sharePost()">↗ Compartir</button>
       </div>
     </article>
+
   </div>
 </section>
+
+<!-- EXPLORAR -->
 
 <section id="explore" class="page">
   <div class="card">
     <h2>Explorar</h2>
-    <input id="search" placeholder="Buscar publicaciones..." oninput="searchPosts()">
+    <input
+      id="search"
+      placeholder="Buscar publicaciones..."
+      oninput="searchPosts()"
+    >
     <div id="searchResults"></div>
   </div>
 </section>
 
+<!-- MENSAJES -->
+
 <section id="messages" class="page">
   <div class="card">
     <h2>Mensajes</h2>
-    <p>Tu espacio de conversaciones estará disponible en una próxima versión.</p>
+    <p>
+      Tu espacio de conversaciones estará disponible
+      en una próxima versión.
+    </p>
   </div>
 </section>
+
+<!-- PERFIL -->
 
 <section id="profile" class="page">
   <div class="card">
@@ -227,176 +368,314 @@ footer {
 
 <footer>RED STAR ★ · Conectando personas</footer>
 
-<script>
-let count = 0;
-
-function showPage(id, button) {
-  document.querySelectorAll('.page').forEach(p =>
-    p.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-
-  document.querySelectorAll('nav button').forEach(b =>
-    b.classList.remove('active'));
-  button.classList.add('active');
-}
-
-function publish() {
-  const input = document.getElementById('postInput');
-  const text = input.value.trim();
-
-  if (!text) {
-    alert('Escribe algo antes de publicar.');
-    return;
-  }
-
-  const post = document.createElement('article');
-  post.className = 'card';
-
-  const head = document.createElement('div');
-  head.className = 'post-head';
-  head.innerHTML = '<div class="avatar">TÚ</div><div><strong>Usuario de Red Star</strong><div class="muted">Ahora mismo</div></div>';
-
-  const content = document.createElement('p');
-  content.className = 'post-text';
-  content.textContent = text;
-
-  const actions = document.createElement('div');
-  actions.className = 'actions';
-  actions.innerHTML = '<button onclick="like(this)">♡ Me gusta</button><button onclick="comment()">♧ Comentar</button><button onclick="sharePost()">↗ Compartir</button>';
-
-  post.append(head, content, actions);
-  document.getElementById('feed').prepend(post);
-
-  input.value = '';
-  count++;
-  document.getElementById('postCount').textContent =
-    count + ' publicaciones creadas';
-}
-
-function like(button) {
-  button.classList.toggle('liked');
-  button.textContent = button.classList.contains('liked')
-    ? '♥ Me gusta'
-    : '♡ Me gusta';
-}
-
-function comment() {
-  alert('Los comentarios estarán disponibles en una próxima versión.');
-}
-
-function sharePost() {
-  if (navigator.share) {
-    navigator.share({
-      title: 'Red Star',
-      text: 'Descubre Red Star, nuestra nueva comunidad social.'
-    });
-  } else {
-    alert('La función de compartir depende de tu navegador.');
-  }
-}
-
-function searchPosts() {
-  const query = document.getElementById('search').value.toLowerCase();
-  const posts = document.querySelectorAll('#feed article');
-  const results = document.getElementById('searchResults');
-  results.innerHTML = '';
-
-  posts.forEach(post => {
-    if (post.innerText.toLowerCase().includes(query)) {
-      results.appendChild(post.cloneNode(true));
-    }
-  });
-
-  if (!results.children.length) {
-    results.textContent = 'No se encontraron publicaciones.';
-  }
-}
-</script>
-
-<!-- RED STAR: REGISTRO E INICIO DE SESIÓN -->
-<section id="redstar-auth" style="max-width:420px;margin:30px auto;padding:22px;background:#171717;color:white;border:1px solid #b91c1c;border-radius:14px;font-family:Arial,sans-serif;">
-  <h2 style="color:#ef3030;text-align:center;">RED STAR</h2>
-  <h3>Únete a nuestra comunidad</h3>
-
-  <form id="register-form">
-    <input id="register-email" type="email" placeholder="Tu correo electrónico" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
-    <input id="register-password" type="password" placeholder="Crea una contraseña" minlength="6" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
-    <button type="submit" style="width:100%;padding:12px;background:#d71920;color:white;border:0;border-radius:7px;">Crear cuenta</button>
-  </form>
-
-  <hr style="margin:22px 0;border-color:#555;">
-
-  <form id="login-form">
-    <h3>Iniciar sesión</h3>
-    <input id="login-email" type="email" placeholder="Tu correo electrónico" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
-    <input id="login-password" type="password" placeholder="Tu contraseña" required style="width:100%;box-sizing:border-box;padding:12px;margin:8px 0;">
-    <button type="submit" style="width:100%;padding:12px;background:#333;color:white;border:1px solid #d71920;border-radius:7px;">Entrar</button>
-  </form>
-
-  <p id="auth-message" style="text-align:center;color:#ff7777;"></p>
-  <button id="logout-button" hidden style="width:100%;padding:12px;background:#444;color:white;border:0;border-radius:7px;">Cerrar sesión</button>
-</section>
+<!-- CONEXIÓN CON SUPABASE -->
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <script>
-const redStarSupabase = window.supabase.createClient(
+
+const redStarClient = window.supabase.createClient(
   "https://exdexghqkwoypkolmhdl.supabase.co",
   "sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS"
 );
 
-const message = document.getElementById("auth-message");
-const logoutButton = document.getElementById("logout-button");
+const authArea = document.getElementById("auth-area");
+const accountArea = document.getElementById("account-area");
+const authMessage = document.getElementById("auth-message");
 
-document.getElementById("register-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
+function showMessage(message, color) {
+  authMessage.textContent = message;
+  authMessage.style.color = color || "#333";
+}
 
-  const email = document.getElementById("register-email").value;
-  const password = document.getElementById("register-password").value;
+// REGISTRAR USUARIO
 
-  message.textContent = "Creando tu cuenta...";
+document.getElementById("register-form").addEventListener(
+  "submit",
+  async function(event) {
 
-  const { error } = await redStarSupabase.auth.signUp({
-    email,
-    password,
-    options: {
-      emailRedirectTo: window.location.origin + window.location.pathname
+    event.preventDefault();
+
+    const button = document.getElementById("register-button");
+    const email = document.getElementById("register-email").value.trim();
+    const password = document.getElementById("register-password").value;
+
+    button.disabled = true;
+    button.textContent = "Registrando...";
+    showMessage("Estamos creando tu cuenta...", "#333");
+
+    try {
+      const { data, error } = await redStarClient.auth.signUp({
+        email: email,
+        password: password,
+        options: {
+          emailRedirectTo: window.location.origin + window.location.pathname
+        }
+      });
+
+      if (error) throw error;
+
+      if (data.session) {
+        showMessage(
+          "¡Cuenta creada! Ya puedes utilizar Red Star.",
+          "green"
+        );
+      } else {
+        showMessage(
+          "¡Registro realizado! Revisa tu correo para confirmar tu cuenta.",
+          "green"
+        );
+      }
+
+      document.getElementById("register-form").reset();
+
+    } catch (error) {
+      console.error(error);
+      showMessage(
+        "No se pudo crear la cuenta: " + error.message,
+        "red"
+      );
+    } finally {
+      button.disabled = false;
+      button.textContent = "Crear cuenta";
+    }
+  }
+);
+
+// INICIAR SESIÓN
+
+document.getElementById("login-form").addEventListener(
+  "submit",
+  async function(event) {
+
+    event.preventDefault();
+
+    const button = document.getElementById("login-button");
+    const email = document.getElementById("login-email").value.trim();
+    const password = document.getElementById("login-password").value;
+
+    button.disabled = true;
+    button.textContent = "Entrando...";
+    showMessage("Comprobando tus datos...", "#333");
+
+    try {
+      const { data, error } =
+        await redStarClient.auth.signInWithPassword({
+          email: email,
+          password: password
+        });
+
+      if (error) throw error;
+
+      showMessage("¡Inicio de sesión correcto!", "green");
+      document.getElementById("login-form").reset();
+
+    } catch (error) {
+      console.error(error);
+
+      if (error.message === "Invalid login credentials") {
+        showMessage(
+          "El correo o la contraseña no son correctos. Comprueba los datos o registra una cuenta nueva.",
+          "red"
+        );
+      } else {
+        showMessage(
+          "No se pudo iniciar sesión: " + error.message,
+          "red"
+        );
+      }
+
+    } finally {
+      button.disabled = false;
+      button.textContent = "Entrar";
+    }
+  }
+);
+
+// CERRAR SESIÓN
+
+document.getElementById("logout-button").addEventListener(
+  "click",
+  async function() {
+
+    const { error } = await redStarClient.auth.signOut();
+
+    if (error) {
+      showMessage("Error al cerrar sesión: " + error.message, "red");
+    } else {
+      showMessage("Has cerrado sesión.", "#333");
+    }
+  }
+);
+
+// ACTUALIZAR INTERFAZ SEGÚN LA SESIÓN
+
+redStarClient.auth.onAuthStateChange(
+  function(event, session) {
+
+    if (session && session.user) {
+
+      authArea.style.display = "none";
+      accountArea.style.display = "block";
+
+      document.getElementById("user-email").textContent =
+        "Sesión iniciada como: " + session.user.email;
+
+      document.getElementById("profile").querySelector("p").textContent =
+        "Cuenta: " + session.user.email;
+
+    } else {
+
+      authArea.style.display = "block";
+      accountArea.style.display = "none";
+
+      document.getElementById("profile").querySelector("p").textContent =
+        "Bienvenido a tu espacio personal de Red Star.";
+    }
+  }
+);
+
+// NAVEGACIÓN
+
+function showPage(id, button) {
+
+  document.querySelectorAll(".page").forEach(function(page) {
+    page.classList.remove("active");
+  });
+
+  document.getElementById(id).classList.add("active");
+
+  document.querySelectorAll("nav button").forEach(function(item) {
+    item.classList.remove("active");
+  });
+
+  button.classList.add("active");
+}
+
+// PUBLICACIONES
+
+let count = 0;
+
+function publish() {
+
+  const input = document.getElementById("postInput");
+  const text = input.value.trim();
+
+  if (!text) {
+    alert("Escribe algo antes de publicar.");
+    return;
+  }
+
+  const post = document.createElement("article");
+  post.className = "card";
+
+  const head = document.createElement("div");
+  head.className = "post-head";
+  head.innerHTML =
+    '<div class="avatar">TÚ</div><div><strong>Usuario de Red Star</strong><div class="muted">Ahora mismo</div></div>';
+
+  const content = document.createElement("p");
+  content.className = "post-text";
+  content.textContent = text;
+
+  const actions = document.createElement("div");
+  actions.className = "actions";
+  actions.innerHTML =
+    '<button onclick="like(this)">♡ Me gusta</button>' +
+    '<button onclick="comment()">♧ Comentar</button>' +
+    '<button onclick="sharePost()">↗ Compartir</button>';
+
+  post.appendChild(head);
+  post.appendChild(content);
+  post.appendChild(actions);
+
+  const feed = document.getElementById("feed");
+  feed.prepend(post);
+
+  input.value = "";
+
+  count++;
+
+  document.getElementById("postCount").textContent =
+    count + " publicaciones creadas";
+}
+
+// ME GUSTA
+
+function like(button) {
+
+  button.classList.toggle("liked");
+
+  if (button.classList.contains("liked")) {
+    button.textContent = "♥ Me gusta";
+  } else {
+    button.textContent = "♡ Me gusta";
+  }
+}
+
+// COMENTARIOS
+
+function comment() {
+
+  const answer = prompt("Escribe tu comentario:");
+
+  if (answer && answer.trim()) {
+    alert("Comentario de demostración: " + answer);
+  }
+}
+
+// COMPARTIR
+
+async function sharePost() {
+
+  const text = "¡Descubre Red Star! ★";
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "Red Star",
+        text: text,
+        url: window.location.href
+      });
+    } catch (error) {
+      console.log("Compartir cancelado.");
+    }
+  } else {
+    try {
+      await navigator.clipboard.writeText(
+        text + " " + window.location.href
+      );
+      alert("Enlace copiado.");
+    } catch (error) {
+      alert("No se pudo copiar el enlace.");
+    }
+  }
+}
+
+// BUSCAR PUBLICACIONES
+
+function searchPosts() {
+
+  const term = document.getElementById("search").value.toLowerCase();
+  const posts = document.querySelectorAll("#feed article");
+  const results = document.getElementById("searchResults");
+
+  results.innerHTML = "";
+
+  posts.forEach(function(post) {
+
+    if (post.innerText.toLowerCase().includes(term)) {
+
+      const copy = document.createElement("div");
+      copy.className = "card";
+      copy.textContent = post.innerText;
+
+      results.appendChild(copy);
     }
   });
+}
 
-  message.textContent = error
-    ? error.message
-    : "¡Registro realizado! Revisa tu correo para confirmar tu cuenta.";
-});
-
-document.getElementById("login-form").addEventListener("submit", async (event) => {
-  event.preventDefault();
-
-  const email = document.getElementById("login-email").value;
-  const password = document.getElementById("login-password").value;
-
-  message.textContent = "Iniciando sesión...";
-
-  const { error } = await redStarSupabase.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  message.textContent = error
-    ? error.message
-    : "¡Bienvenido a Red Star! Has iniciado sesión.";
-});
-
-logoutButton.addEventListener("click", async () => {
-  const { error } = await redStarSupabase.auth.signOut();
-  message.textContent = error ? error.message : "Sesión cerrada.";
-});
-
-redStarSupabase.auth.onAuthStateChange((event, session) => {
-  logoutButton.hidden = !session;
-  if (session) {
-    message.textContent = "Sesión iniciada: " + session.user.email;
-  }
-});
 </script>
+
 </body>
 </html>
