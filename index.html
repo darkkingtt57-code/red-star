@@ -45,7 +45,8 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .stats strong,.stats span{display:block;text-align:center}
 .stats span{font-size:12px;color:var(--muted)}
 .user-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
-footer{text-align:center;color:#999;padding:25px;font-size:12px}.avatar-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:8px 0 12px;border:2px solid #eee}
+footer{text-align:center;color:#999;padding:25px;font-size:12px}
+.avatar-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:8px 0 12px;border:2px solid #eee}
 .file-button{display:inline-block;background:var(--black);color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold;margin:5px 0 12px}
 .status{font-size:13px;line-height:1.4}
 .notification{padding:12px;border-bottom:1px solid #eee;display:flex;gap:10px;align-items:flex-start;cursor:pointer}.notification:active{background:#ffe5e8}.notification-target{outline:3px solid #ed2939!important;background:#fff3f4!important;transition:background .3s}
@@ -78,7 +79,6 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}.avatar-preview{
 </form><p id="auth-msg" class="status"></p>
 </section>
 <section class="card" id="account" style="display:none"><span id="account-email"></span> <button class="secondary" onclick="logout()">Cerrar sesión</button></section>
-
 <section id="home" class="page active">
 <div class="welcome"><h2>Bienvenido a <span>Red Star</span> ★</h2><p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p></div>
 <div class="card"><h3>¿Qué estás pensando?</h3><textarea id="post-input" maxlength="5000" placeholder="Comparte algo con el mundo..."></textarea><button class="primary" onclick="publish()" id="publish-btn">Publicar ★</button></div>
@@ -93,6 +93,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}.avatar-preview{
 <section id="notifications" class="page">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Notificaciones 🔔</h2><button class="secondary" onclick="markAllRead()">Marcar todas como leídas</button></div><div id="notification-list">Inicia sesión para ver tus notificaciones.</div></div>
 </section>
+
 <section id="profile" class="page">
 <div class="card"><h2>Mi perfil</h2><div class="profile-top"><div id="my-avatar" class="avatar">★</div><div><strong id="my-name">Mi perfil</strong><div class="muted" id="my-handle"></div></div></div>
 <div class="stats"><div><strong id="my-posts-count">0</strong><span>Publicaciones</span></div><div><strong id="my-followers">0</strong><span>Seguidores</span></div><div><strong id="my-following">0</strong><span>Seguidos</span></div></div><p id="my-bio">Añade una descripción.</p></div>
@@ -111,7 +112,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}.avatar-preview{
 <section id="other-profile" class="hidden"><div class="card">
 <button class="secondary" onclick="closeOther()">← Volver</button><div class="profile-top" style="margin-top:15px"><div id="other-avatar" class="avatar">★</div><div><strong id="other-name"></strong><div class="muted" id="other-handle"></div></div></div>
 <div class="stats"><div><strong id="other-post-count">0</strong><span>Publicaciones</span></div><div><strong id="other-followers">0</strong><span>Seguidores</span></div><div><strong id="other-following">0</strong><span>Seguidos</span></div></div>
-<p id="other-bio"></p><button class="primary" id="follow-btn"></button>
+<p id="other-bio"></p><p id="other-profile-status" class="muted status" aria-live="polite"></p><button class="primary" id="follow-btn" disabled>Seguir</button>
 </div><div class="card"><h3>Publicaciones</h3><div id="other-feed"></div></div></section>
 </main>
 <footer>RED STAR ★ · Conectando personas</footer>
@@ -175,7 +176,8 @@ function makeInitialAvatar(profile){const el=document.createElement('div');el.cl
 function makeAvatar(profile){
  if(profile?.avatar_url){const img=document.createElement('img');img.className='avatar';img.src=profile.avatar_url;img.alt='Foto de perfil';img.onerror=()=>img.replaceWith(makeInitialAvatar(profile));return img}
  return makeInitialAvatar(profile)
-}function renderPosts(list,box){
+}
+function renderPosts(list,box){
  box.innerHTML='';if(!list.length){box.textContent='Todavía no hay publicaciones.';return}
  list.forEach(post=>{
   const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
@@ -197,8 +199,9 @@ function makeAvatar(profile){
 }
 function renderComment(comment,postId){
  const box=document.createElement('div');box.className='comment';box.id='comment-'+comment.id;const profile=prof(comment.user_id),heading=document.createElement('strong'),text=document.createElement('p');
- heading.textContent=profile?.display_name||profile?.username||'Usuario';text.className='comment-text';text.textContent=comment.content||'';box.append(heading,text);const actions=document.createElement('div');actions.className='comment-actions';const reactions=commentLikes.filter(x=>x.comment_id===comment.id);const liked=!!user&&reactions.some(x=>x.user_id===user.id);
- const like=document.createElement('button');like.className=liked?'liked':'';like.textContent=(liked?'♥':'♡')+' Me gusta ('+reactions.length+')';like.disabled=!user;like.onclick=()=>toggleCommentLike(comment.id);actions.append(like);
+ heading.textContent=profile?.display_name||profile?.username||'Usuario';text.className='comment-text';text.textContent=comment.content||'';box.append(heading,text);
+ const actions=document.createElement('div');actions.className='comment-actions';const reactions=commentLikes.filter(x=>x.comment_id===comment.id);const liked=!!user&&reactions.some(x=>x.user_id===user.id);
+ constlike=document.createElement('button');like.className=liked?'liked':'';like.textContent=(liked?'♥':'♡')+' Me gusta ('+reactions.length+')';like.disabled=!user;like.onclick=()=>toggleCommentLike(comment.id);actions.append(like);
  const reply=document.createElement('button');reply.textContent='Responder';reply.disabled=!user;actions.append(reply);
  if(user?.id===comment.user_id){const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>deleteComment(comment.id);actions.append(del)}
  box.append(actions);const form=document.createElement('form');form.className='comment-form hidden';const input=document.createElement('input');input.placeholder='Escribe tu respuesta...';const send=document.createElement('button');send.className='primary';send.textContent='Enviar';form.append(input,send);
@@ -214,13 +217,30 @@ async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para 
 async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Red Star',text:post.content||'Mira esta publicación en Red Star',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Texto y enlace copiados.')}else prompt('Copia este enlace:',url)}catch(error){if(error.name!=='AbortError')alert('No se pudo compartir.')}}
 function searchPosts(){const q=$('post-search').value.toLowerCase().trim();renderPosts(posts.filter(x=>(x.content||'').toLowerCase().includes(q)),$('search-results'))}
 async function searchPeople(){
- const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}
- if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}
- const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);
- if(error){$('people-results').textContent='Error: '+error.message;return}
- $('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(profile=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=(profile.display_name||profile.username)+' · @'+profile.username;const button=document.createElement('button');button.className='secondary';button.textContent='Ver perfil';button.onclick=()=>openOtherProfile(profile.id);row.append(label,button);$('people-results').append(row)});
- if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'
-}async function loadMyProfile(){
+ const box=$('people-results');
+ const q=$('person-search').value.trim().replace(/^@/,'');
+ if(!user){box.textContent='Inicia sesión para buscar personas.';return}
+ if(q.length<2){box.textContent='Escribe al menos 2 caracteres.';return}
+ box.textContent='Buscando personas...';
+ try{
+  const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);
+  if(error)throw error;
+  box.innerHTML='';
+  (data||[]).filter(x=>x.id!==user.id).forEach(profile=>{
+   const row=document.createElement('div');row.className='user-row';
+   const label=document.createElement('span');
+   label.textContent=(profile.display_name||profile.username)+' · @'+profile.username;
+   const button=document.createElement('button');button.className='secondary';
+   button.type='button';button.textContent='Ver perfil';
+   button.addEventListener('click',()=>openOtherProfile(profile.id));
+   row.append(label,button);box.append(row);
+  });
+  if(!box.children.length)box.textContent='No se encontraron personas.';
+ }catch(error){
+  box.textContent='No se pudo buscar: '+(error.message||'Error desconocido');
+ }
+}
+async function loadMyProfile(){
  if(!user)return;const [pr,fr]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).maybeSingle(),db.from('follows').select('follower_id,following_id')]);
  if(pr.error){setMessage('profile-msg','Error al leer perfil: '+pr.error.message,true);return}if(fr.error){setMessage('profile-msg','Error al leer seguidores: '+fr.error.message,true);return}
  const profile=pr.data;if(!profile){setMessage('profile-msg','No se encontró tu perfil automático. Hay que revisar la configuración.',true);return}
@@ -229,8 +249,7 @@ async function searchPeople(){
  const avatar=makeAvatar(profile);avatar.id='my-avatar';$('my-avatar').replaceWith(avatar);
  $('my-posts-count').textContent=posts.filter(x=>x.user_id===user.id).length;$('my-followers').textContent=rows.filter(x=>x.following_id===user.id).length;$('my-following').textContent=rows.filter(x=>x.follower_id===user.id).length;
  renderPosts(posts.filter(x=>x.user_id===user.id),$('my-feed'))
-}
-$('avatar-file').addEventListener('change',e=>{
+}$('avatar-file').addEventListener('change',e=>{
  const file=e.target.files?.[0]||null;selectedAvatarFile=file;if(!file){$('avatar-preview').style.display='none';setMessage('avatar-msg','No se seleccionó ninguna imagen.');return}
  if(!['image/jpeg','image/png','image/webp'].includes(file.type)){selectedAvatarFile=null;e.target.value='';setMessage('avatar-msg','Formato no admitido. Elige JPG, PNG o WEBP.',true);return}
  if(file.size>5*1024*1024){selectedAvatarFile=null;e.target.value='';setMessage('avatar-msg','La imagen debe pesar menos de 5 MB.',true);return}
@@ -251,13 +270,60 @@ $('edit-profile').addEventListener('submit',async e=>{
  }catch(error){setMessage('profile-msg','No se pudo guardar: '+error.message,true)}finally{btn.disabled=false}
 });
 async function openOtherProfile(id){
- if(!user)return alert('Inicia sesión para ver perfiles.');
- const [pr,fr,po]=await Promise.all([db.from('profiles').select('*').eq('id',id).single(),db.from('follows').select('follower_id,following_id'),db.from('posts').select('id,user_id,content,created_at').eq('user_id',id).order('created_at',{ascending:false})]);
- if(pr.error)return alert('No se pudo abrir el perfil: '+pr.error.message);if(fr.error)return alert('No se pudieron leer los seguidores: '+fr.error.message);if(po.error)return alert('No se pudieron cargar las publicaciones: '+po.error.message);
- const profile=pr.data,rows=fr.data||[];$('other-name').textContent=profile.display_name||profile.username;$('other-handle').textContent='@'+profile.username;$('other-bio').textContent=profile.bio||'Sin descripción.';
- const avatar=makeAvatar(profile);avatar.id='other-avatar';$('other-avatar').replaceWith(avatar);$('other-post-count').textContent=(po.data||[]).length;$('other-followers').textContent=rows.filter(x=>x.following_id===id).length;$('other-following').textContent=rows.filter(x=>x.follower_id===id).length;
- constfollowing=rows.some(x=>x.follower_id===user.id&&x.following_id===id),btn=$('follow-btn');btn.disabled=false;btn.textContent=following?'Dejar de seguir':'Seguir';btn.onclick=()=>toggleFollow(id);
- $('other-profile').classList.remove('hidden');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));renderPosts(po.data||[],$('other-feed'));window.scrollTo(0,0)
+ if(!user){alert('Inicia sesión para ver perfiles.');return}
+ if(!id){alert('No se encontró el identificador de este perfil.');return}
+ const status=$('other-profile-status');
+ const followButton=$('follow-btn');
+ followButton.disabled=true;
+ followButton.textContent='Cargando...';
+ status.textContent='Cargando perfil...';
+ $('other-profile').classList.remove('hidden');
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ $('other-name').textContent='Cargando...';
+ $('other-handle').textContent='';
+ $('other-bio').textContent='';
+ $('other-feed').textContent='Cargando publicaciones...';
+ window.scrollTo(0,0);
+ try{
+  const {data:profile,error:profileError}=await db.from('profiles').select('*').eq('id',id).maybeSingle();
+  if(profileError)throw new Error('No se pudo leer el perfil: '+profileError.message);
+  if(!profile)throw new Error('No se encontró el perfil. Puede que esa cuenta todavía no tenga un perfil creado.');
+
+  $('other-name').textContent=profile.display_name||profile.username||'Usuario';
+  $('other-handle').textContent=profile.username?'@'+profile.username:'';
+  $('other-bio').textContent=profile.bio||'Sin descripción.';
+  const avatar=makeAvatar(profile);avatar.id='other-avatar';$('other-avatar').replaceWith(avatar);
+  status.textContent='';
+
+  // Si fallan las consultas secundarias, el perfil principal permanece visible.
+  const [postsResult,followsResult]=await Promise.all([
+   db.from('posts').select('*').eq('user_id',id).order('created_at',{ascending:false}),
+   db.from('follows').select('follower_id,following_id')
+  ]);
+  const userPosts=postsResult.error?[]:(postsResult.data||[]);
+  const followRows=followsResult.error?[]:(followsResult.data||[]);
+  $('other-post-count').textContent=postsResult.error?'—':userPosts.length;
+  $('other-followers').textContent=followsResult.error?'—':followRows.filter(x=>x.following_id===id).length;
+  $('other-following').textContent=followsResult.error?'—':followRows.filter(x=>x.follower_id===id).length;
+$('other-following').textContent=followsResult.error?'—':followRows.filter(x=>x.follower_id===id).length;
+
+  const following=!followsResult.error&&followRows.some(x=>x.follower_id===user.id&&x.following_id===id);
+  followButton.textContent=following?'Dejar de seguir':'Seguir';
+  followButton.disabled=false;
+  followButton.onclick=()=>toggleFollow(id);
+  renderPosts(userPosts,$('other-feed'));
+
+  const warnings=[];
+  if(postsResult.error)warnings.push('No se pudieron cargar las publicaciones: '+postsResult.error.message);
+  if(followsResult.error)warnings.push('No se pudieron cargar los contadores de seguimiento: '+followsResult.error.message);
+  status.textContent=warnings.join(' · ');
+  if(postsResult.error)$('other-feed').textContent='No se pudieron cargar las publicaciones.';
+ }catch(error){
+  status.textContent=error.message||'Ocurrió un error al abrir el perfil.';
+  $('other-feed').textContent='No se pudieron mostrar las publicaciones.';
+  followButton.disabled=true;
+  followButton.textContent='No disponible';
+ }
 }
 async function toggleFollow(id){
  if(!user)return alert('Inicia sesión para seguir personas.');if(id===user.id)return;const btn=$('follow-btn');if(btn.disabled)return;
@@ -296,7 +362,7 @@ async function loadNotifications(){
  if(!notifications.length){box.textContent='Todavía no tienes notificaciones.';return}
  notifications.forEach(n=>{
   const row=document.createElement('div');row.className='notification'+(n.is_read?'':' unread');
-  consticon=document.createElement('span');icon.className='notification-icon';icon.textContent=n.type==='follow'?'👤':n.type==='like'?'♥':'💬';
+  const icon=document.createElement('span');icon.className='notification-icon';icon.textContent=n.type==='follow'?'👤':n.type==='like'?'♥':'💬';
   const content=document.createElement('div'),message=document.createElement('p'),date=document.createElement('span');
   message.textContent=notificationText(n);date.className='muted';date.textContent=dt(n.created_at);content.append(message,date);row.append(icon,content);
   row.title='Toca para abrir el contenido relacionado';row.onclick=()=>openNotification(n);
