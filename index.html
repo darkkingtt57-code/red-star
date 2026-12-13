@@ -64,7 +64,8 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <button onclick="page('messages',this)">✉ Mensajes</button>
 <button onclick="page('profile',this)">◉ Perfil</button>
 </nav>
-<main><section class="card" id="auth">
+<main>
+<section class="card" id="auth">
 <h2>Únete a Red Star ★</h2><h3>Crear cuenta</h3>
 <form id="register">
 <input id="reg-email" type="email" placeholder="Correo electrónico" autocomplete="email" required>
@@ -78,7 +79,6 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </form><p id="auth-msg" class="status"></p>
 </section>
 <section class="card" id="account" style="display:none"><span id="account-email"></span> <button class="secondary" onclick="logout()">Cerrar sesión</button></section>
-
 <section id="home" class="page active">
 <div class="welcome"><h2>Bienvenido a <span>Red Star</span> ★</h2><p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p></div>
 <div class="card"><h3>¿Qué estás pensando?</h3><textarea id="post-input" maxlength="5000" placeholder="Comparte algo con el mundo..."></textarea><button class="primary" onclick="publish()" id="publish-btn">Publicar ★</button></div>
@@ -117,7 +117,8 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </main>
 <footer>RED STAR ★ · Conectando personas</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-<script>'use strict';
+<script>
+'use strict';
 const SUPABASE_URL='https://exdexghqkwoypkolmhdl.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS';
 const STORAGE_BUCKET='red-star-media';
@@ -197,7 +198,7 @@ function renderPosts(list,box){
  list.forEach(post=>{
   const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
   const head=document.createElement('div');head.className='post-head';head.append(makeAvatar(profile));
-  constinfo=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
+  const info=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
   display.textContent=profile?.display_name||profile?.username||'Usuario de Red Star';handle.className='muted';handle.textContent=profile?.username?'@'+profile.username:'Miembro';date.className='muted';date.textContent=dt(post.created_at);info.append(display,handle,date);head.append(info);
   const body=document.createElement('p');body.className='post-text';body.textContent=post.content||'';card.append(head,body);
   const actions=document.createElement('div');actions.className='actions';const postLikes=likes.filter(x=>x.post_id===post.id);const isLiked=!!user&&postLikes.some(x=>x.user_id===user.id);
@@ -217,7 +218,7 @@ function renderComment(comment,postId){
  heading.textContent=profile?.display_name||profile?.username||'Usuario';text.className='comment-text';text.textContent=comment.content||'';box.append(heading,text);
  const actions=document.createElement('div');actions.className='comment-actions';const reactions=commentLikes.filter(x=>x.comment_id===comment.id);const liked=!!user&&reactions.some(x=>x.user_id===user.id);
  const like=document.createElement('button');like.className=liked?'liked':'';like.textContent=(liked?'♥':'♡')+' Me gusta ('+reactions.length+')';like.disabled=!user;like.onclick=()=>toggleCommentLike(comment.id);actions.append(like);
- const reply=document.createElement('button');reply.textContent='Responder';reply.disabled=!user;actions.append(reply);
+ constreply=document.createElement('button');reply.textContent='Responder';reply.disabled=!user;actions.append(reply);
  if(user?.id===comment.user_id){const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>deleteComment(comment.id);actions.append(del)}
  box.append(actions);const form=document.createElement('form');form.className='comment-form hidden';const input=document.createElement('input');input.placeholder='Escribe tu respuesta...';const send=document.createElement('button');send.className='primary';send.textContent='Enviar';form.append(input,send);
  reply.onclick=()=>{form.classList.toggle('hidden');input.focus()};form.onsubmit=e=>{e.preventDefault();createComment(postId,input.value,comment.id)};box.append(form);
@@ -237,7 +238,8 @@ async function searchPeople(){
  if(!user){box.textContent='Inicia sesión para buscar personas.';return}
  if(q.length<2){box.textContent='Escribe al menos 2 caracteres.';return}
  box.textContent='Buscando personas...';
- try{const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);
+ try{
+  const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);
   if(error)throw error;
   box.innerHTML='';
   (data||[]).filter(x=>x.id!==user.id).forEach(profile=>{
@@ -292,7 +294,8 @@ async function openOtherProfile(id){
  followButton.disabled=true;
  followButton.textContent='Cargando...';
  status.textContent='Cargando perfil...';
- $('other-profile').classList.remove('hidden');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+ $('other-profile').classList.remove('hidden');
+ document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
  $('other-name').textContent='Cargando...';
  $('other-handle').textContent='';
  $('other-bio').textContent='';
@@ -301,9 +304,7 @@ async function openOtherProfile(id){
  try{
   const {data:profile,error:profileError}=await db.from('profiles').select('*').eq('id',id).maybeSingle();
   if(profileError)throw new Error('No se pudo leer el perfil: '+profileError.message);
-  if(!profile)throw new Error('No se encontró el perfil. Puede que esa cuenta todavía no tenga un perfil creado.');
-
-  $('other-name').textContent=profile.display_name||profile.username||'Usuario';
+  if(!profile)throw new Error('No se encontró el perfil. Puede que esa cuenta todavía no tenga un perfil creado.');$('other-name').textContent=profile.display_name||profile.username||'Usuario';
   $('other-handle').textContent=profile.username?'@'+profile.username:'';
   $('other-bio').textContent=profile.bio||'Sin descripción.';
   const avatar=makeAvatar(profile);avatar.id='other-avatar';$('other-avatar').replaceWith(avatar);
@@ -377,7 +378,7 @@ async function loadNotifications(){
   const row=document.createElement('div');row.className='notification'+(n.is_read?'':' unread');
   const icon=document.createElement('span');icon.className='notification-icon';icon.textContent=n.type==='follow'?'👤':n.type==='like'?'♥':'💬';
   const content=document.createElement('div'),message=document.createElement('p'),date=document.createElement('span');
- message.textContent=notificationText(n);date.className='muted';date.textContent=dt(n.created_at);content.append(message,date);row.append(icon,content);
+  message.textContent=notificationText(n);date.className='muted';date.textContent=dt(n.created_at);content.append(message,date);row.append(icon,content);
   row.title='Toca para abrir el contenido relacionado';row.onclick=()=>openNotification(n);
   box.append(row)
  })
