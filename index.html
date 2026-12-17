@@ -3,26 +3,26 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Red Star</title>
+<title>Estrella Roja</title>
 <style>
 :root{--red:#ed2939;--black:#111216;--gray:#f3f3f5;--muted:#777}
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,sans-serif;background:var(--gray);color:var(--black)}
 header{background:var(--black);color:#fff;padding:14px 16px;position:sticky;top:0;z-index:6;font-size:22px;font-weight:bold;display:flex;align-items:center;justify-content:space-between}
-header span{color:var(--red)}
+encabezado span{color:var(--red)}
 .bell{position:relative;border:0;background:#292a30;color:#fff;border-radius:9px;padding:8px 12px;font-size:20px}
 .badge-count{position:absolute;top:-6px;right:-6px;background:var(--red);color:white;border-radius:20px;min-width:18px;height:18px;padding:2px 5px;font-size:11px;text-align:center}
 nav{display:flex;justify-content:space-around;gap:3px;background:#fff;padding:10px 4px;position:sticky;top:53px;z-index:5;box-shadow:0 2px 5px #0001}
-nav button{border:0;background:none;padding:8px 5px;color:#555;font-size:13px}
-nav button.active{color:var(--red);font-weight:bold}
+botón de navegación{borde:0;fondo:ninguno;relleno:8px 5px;color:#555;tamaño de fuente:13px}
+botón de navegación.activo{color:var(--red);font-weight:bold}
 main{max-width:680px;margin:auto;padding:14px}
 .card{background:#fff;border-radius:12px;padding:15px;margin-bottom:14px;box-shadow:0 2px 8px #0001}
 .welcome{background:var(--black);color:#fff;padding:20px;border-radius:12px;margin-bottom:14px}
-.welcome span{color:var(--red)}
+.bienvenido span{color:var(--red)}
 input,textarea{width:100%;padding:12px;border:1px solid #ddd;border-radius:8px;margin:6px 0 12px;font:inherit}
 textarea{min-height:75px;resize:vertical}
-button{cursor:pointer}
-button:disabled{opacity:.5;cursor:not-allowed}
+botón{cursor:puntero}
+botón:deshabilitado{opacidad:.5;cursor:no permitido}
 .primary,.secondary{border:0;border-radius:8px;padding:11px 16px;font-weight:bold}
 .primary{background:var(--red);color:#fff}
 .secondary{background:var(--black);color:#fff}
@@ -32,7 +32,7 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .avatar{width:46px;height:46px;min-width:46px;border-radius:50%;background:var(--red);color:#fff;display:grid;place-items:center;font-weight:bold;object-fit:cover;overflow:hidden}
 .post-text,.comment-text{white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.5}
 .actions,.comment-actions{display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap;border-top:1px solid #eee;padding:8px 0;margin-top:10px}
-.actions button,.comment-actions button{border:0;background:none;padding:7px;color:#555}
+Botón .actions, botón .comment-actions{border:0;background:none;padding:7px;color:#555}
 .liked{color:var(--red)!important;font-weight:bold}
 .comment-area{background:#fafafa;padding:10px;border-radius:8px;margin-top:10px}
 .comment{padding:9px 0;border-bottom:1px solid #eee}
@@ -56,7 +56,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 @media(max-width:420px){nav button{font-size:12px;padding:8px 3px}.stats{gap:15px}}
 </style></head>
 <body>
-<header>★ RED <span>STAR</span><button class="bell" onclick="showNotifications()" aria-label="Notificaciones">♧<span id="notification-count" class="badge-count hidden">0</span></button></header>
+<header>★ ROJO <span>ESTRELLA</span><button class="bell" onclick="showNotifications()" aria-label="Notificaciones">♧<span id="notification-count" class="badge-count hidden">0</span></button></header>
 <nav>
 <button class="active" onclick="page('home',this)">⌂ Inicio</button>
 <button onclick="page('explore',this)">⌕ Explorar</button>
@@ -65,7 +65,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </nav>
 <main>
 <section class="card" id="auth">
-<h2>Únete a Red Star ★</h2><h3>Crear cuenta</h3>
+<h2>Únete a Estrella Roja ★</h2><h3>Crear cuenta</h3>
 <form id="register">
 <input id="reg-email" type="email" placeholder="Correo electrónico" autocomplete="email" required>
 <input id="reg-pass" type="password" minlength="6" placeholder="Contraseña (mínimo 6 caracteres)" autocomplete="new-password" required>
@@ -80,7 +80,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <section class="card" id="account" style="display:none"><span id="account-email"></span> <button class="secondary" onclick="logout()">Cerrar sesión</button></section>
 
 <section id="home" class="page active">
-<div class="welcome"><h2>Bienvenido a <span>Red Star</span> ★</h2><p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p></div>
+<div class="welcome"><h2>Bienvenido a <span>Estrella Roja</span> ★</h2><p>Un mundo conectado. Una comunidad. Millones de voces. Infinitas posibilidades.</p></div>
 <div class="card"><h3>¿Qué estás pensando?</h3><textarea id="post-input" maxlength="5000" placeholder="Comparte algo con el mundo..."></textarea><button class="primary" onclick="publish()" id="publish-btn">Publicar ★</button></div>
 <div id="feed">Cargando publicaciones...</div>
 </section>
@@ -91,7 +91,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 </section>
 <section id="messages" class="page"><div class="card"><h2>Mensajes</h2><p>La mensajería privada llegará en una próxima etapa.</p></div></section>
 <section id="notifications" class="page">
-<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Notificaciones 🔔</h2><button class="secondary" onclick="markAllRead()">Marcar todas como leídas</button></div><div id="notification-list">Inicia sesión para ver tus notificaciones.</div></div>
+<div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Notificaciones 🔔</h2><button class="secundario" onclick="markAllRead()">Marcar todas como leídas</button></div><div id="notification-list">Inicia sesión para ver tus notificaciones.</div></div>
 </section>
 
 <section id="profile" class="page">
@@ -114,7 +114,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <p id="other-bio"></p><button class="primary" id="follow-btn"></button>
 </div><div class="card"><h3>Publicaciones</h3><div id="other-feed"></div></div></section>
 </main>
-<footer>RED STAR ★ · Conectando personas</footer>
+<footer>ESTRELLA ROJA ★ · Conectando personas</footer>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
 'use strict';
@@ -132,7 +132,7 @@ function page(id,button){
  if(button)button.classList.add('active');$('other-profile').classList.add('hidden');
  if(id==='profile')loadMyProfile();if(id==='notifications')loadNotifications();
 }
-function showNotifications(){
+función mostrarNotificaciones(){
  if(!user){alert('Inicia sesión para ver tus notificaciones.');return}
  page('notifications');loadNotifications();
 }
@@ -147,14 +147,14 @@ $('login').addEventListener('submit',async e=>{
  const {error}=await db.auth.signInWithPassword({email:$('log-email').value.trim(),password:$('log-pass').value});
  if(error)setMessage('auth-msg','No se pudo entrar: '+error.message,true);else setMessage('auth-msg','Inicio de sesión correcto.');
 });
-async function logout(){const {error}=await db.auth.signOut();if(error)alert('No se pudo cerrar sesión: '+error.message)}
+función asíncrona cerrar sesión(){const {error}=await db.auth.signOut();if(error)alert('No se pudo cerrar sesión: '+error.message)}
 db.auth.onAuthStateChange((_event,session)=>{user=session?.user||null;updateUI();loadAll()});
-function updateUI(){
+función updateUI(){
  $('auth').style.display=user?'none':'block';$('account').style.display=user?'block':'none';$('account-email').textContent=user?.email||'';
  $('publish-btn').disabled=!user;$('profile-msg').textContent=user?'Edita los datos de tu perfil.':'Inicia sesión para editar tu perfil.';
  if(!user){selectedAvatarFile=null;$('avatar-file').value='';$('avatar-preview').style.display='none';$('avatar-url').value='';notifications=[];renderNotificationBadge()}
 }
-async function loadAll(){
+función asíncrona loadAll(){
  $('feed').textContent='Cargando publicaciones...';
  try{
   const results=await Promise.all([
@@ -162,11 +162,11 @@ async function loadAll(){
    db.from('comments').select('id,post_id,user_id,parent_id,content,created_at').order('created_at').limit(1000),
    db.from('post_likes').select('id,post_id,user_id'),
    db.from('comment_likes').select('id,comment_id,user_id'),
-   user?db.from('profiles').select('id,username,display_name,avatar_url,bio'):Promise.resolve({data:[]}),
-   user?db.from('follows').select('follower_id,following_id'):Promise.resolve({data:[]})
+   usuario?db.from('perfiles').select('id,username,display_name,avatar_url,bio'):Promise.resolve({data:[]}),
+   usuario?db.from('follows').select('follower_id,following_id'):Promise.resolve({data:[]})
   ]);
-  const [p,c,l,cl,pr,fo]=results;
-  for(const r of results)if(r.error)throw r.error;
+  const [p,c,l,cl,pr,fo]=resultados;
+  para (constante r de resultados) si (r.error) lanzar r.error;
   posts=p.data||[];comments=c.data||[];likes=l.data||[];commentLikes=cl.data||[];profiles=pr.data||[];follows=fo.data||[];
   renderPosts(posts,$('feed'));if(user){await loadMyProfile();await loadNotifications()}
  }catch(error){$('feed').textContent='Error al cargar: '+error.message}
@@ -175,8 +175,7 @@ function prof(id){return profiles.find(x=>x.id===id)}
 function makeInitialAvatar(profile){const el=document.createElement('div');el.className='avatar';el.textContent=(profile?.display_name||profile?.username||'★').slice(0,1).toUpperCase();return el}
 function makeAvatar(profile){
  if(profile?.avatar_url){const img=document.createElement('img');img.className='avatar';img.src=profile.avatar_url;img.alt='Foto de perfil';img.onerror=()=>img.replaceWith(makeInitialAvatar(profile));return img}
- return makeInitialAvatar(profile)
-}
+ return makeInitialAvatar(profile)}
 function renderPosts(list,box){
  box.innerHTML='';if(!list.length){box.textContent='Todavía no hay publicaciones.';return}
  list.forEach(post=>{
@@ -207,7 +206,7 @@ function renderComment(comment,postId){
  box.append(actions);const form=document.createElement('form');form.className='comment-form hidden';const input=document.createElement('input');input.placeholder='Escribe tu respuesta...';const send=document.createElement('button');send.className='primary';send.textContent='Enviar';form.append(input,send);
  reply.onclick=()=>{form.classList.toggle('hidden');input.focus()};form.onsubmit=e=>{e.preventDefault();createComment(postId,input.value,comment.id)};box.append(form);
  const replies=comments.filter(x=>x.parent_id===comment.id);if(replies.length){const list=document.createElement('div');list.className='reply-list';replies.forEach(x=>list.append(renderComment(x,postId)));box.append(list)}
- return box
+ cuadro de retorno
 }
 async function deletePost(id){if(!user||!confirm('¿Eliminar publicación?'))return;const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',user.id);if(error)alert('No se pudo eliminar: '+error.message);else await loadAll()}
 async function createComment(postId,content,parentId){if(!user)return alert('Inicia sesión para comentar.');content=content.trim();if(!content)return;const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:parentId,content,comment_type:'text'});if(error)alert('No se pudo enviar el comentario: '+error.message);else await loadAll()}
@@ -216,7 +215,7 @@ async function toggleLike(id){if(!user)return alert('Inicia sesión para reaccio
 async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const result=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(result.error)alert(result.error.message);else await loadAll()}
 async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'Red Star',text:post.content||'Mira esta publicación en Red Star',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Texto y enlace copiados.')}else prompt('Copia este enlace:',url)}catch(error){if(error.name!=='AbortError')alert('No se pudo compartir.')}}
 function searchPosts(){const q=$('post-search').value.toLowerCase().trim();renderPosts(posts.filter(x=>(x.content||'').toLowerCase().includes(q)),$('search-results'))}
-async function searchPeople(){
+función asíncrona searchPeople(){
  const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}
  if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}
  const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);
@@ -224,10 +223,10 @@ async function searchPeople(){
  $('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(profile=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=(profile.display_name||profile.username)+' · @'+profile.username;const button=document.createElement('button');button.className='secondary';button.textContent='Ver perfil';button.onclick=()=>openOtherProfile(profile.id);row.append(label,button);$('people-results').append(row)});
  if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'
 }
-async function loadMyProfile(){
+función asíncrona loadMyProfile(){
  if(!user)return;const [pr,fr]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).maybeSingle(),db.from('follows').select('follower_id,following_id')]);
  if(pr.error){setMessage('profile-msg','Error al leer perfil: '+pr.error.message,true);return}if(fr.error){setMessage('profile-msg','Error al leer seguidores: '+fr.error.message,true);return}
- const profile=pr.data;if(!profile){setMessage('profile-msg','No se encontró tu perfil automático. Hay que revisar la configuración.',true);return}
+ const perfil=pr.data;if(!profile){setMessage('profile-msg','No se encontró tu perfil automático. Hay que revisar la configuración.',true);return}
  const rows=fr.data||[];$('display-name').value=profile.display_name||'';$('username').value=profile.username||'';$('avatar-url').value=profile.avatar_url||'';$('bio').value=profile.bio||'';
  $('my-name').textContent=profile.display_name||profile.username||'Mi perfil';$('my-handle').textContent=profile.username?'@'+profile.username:'';$('my-bio').textContent=profile.bio||'Añade una descripción.';
  const avatar=makeAvatar(profile);avatar.id='my-avatar';$('my-avatar').replaceWith(avatar);
@@ -240,7 +239,7 @@ $('avatar-file').addEventListener('change',e=>{
  if(file.size>5*1024*1024){selectedAvatarFile=null;e.target.value='';setMessage('avatar-msg','La imagen debe pesar menos de 5 MB.',true);return}
  $('avatar-preview').src=URL.createObjectURL(file);$('avatar-preview').style.display='block';$('avatar-url').value='';setMessage('avatar-msg','Foto seleccionada. Se subirá al guardar el perfil.')
 });
-async function uploadAvatar(file){
+Función asíncrona uploadAvatar(archivo){
  const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]||'jpg');const path=user.id+'/avatars/avatar-'+Date.now()+'-'+Math.random().toString(36).slice(2,9)+'.'+ext;
  const {error}=await db.storage.from(STORAGE_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;
  const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);if(!data?.publicUrl)throw new Error('No se pudo obtener el enlace público de la imagen.');return data.publicUrl
@@ -254,16 +253,16 @@ $('edit-profile').addEventListener('submit',async e=>{
   const {error}=await db.from('profiles').update(values).eq('id',user.id);if(error)throw error;setMessage('profile-msg','¡Perfil guardado correctamente!');await loadAll()
  }catch(error){setMessage('profile-msg','No se pudo guardar: '+error.message,true)}finally{btn.disabled=false}
 });
-async function openOtherProfile(id){
+Función asíncrona openOtherProfile(id){
  if(!user)return alert('Inicia sesión para ver perfiles.');
  const [pr,fr,po]=await Promise.all([db.from('profiles').select('*').eq('id',id).single(),db.from('follows').select('follower_id,following_id'),db.from('posts').select('id,user_id,content,created_at').eq('user_id',id).order('created_at',{ascending:false})]);
- if(pr.error)return alert('No se pudo abrir el perfil: '+pr.error.message);if(fr.error)return alert('No se pudieron leer los seguidores: '+fr.error.message);if(po.error)return alert('No se pudieron cargar las publicaciones: '+po.error.message);
+ if(pr.error)return alert('No se pudo abrir el perfil: '+pr.error.message);if(fr.error)return alert('No se pudo leer los seguidores: '+fr.error.message);if(po.error)return alert('No se pudo cargar las publicaciones: '+po.error.message);
  constprofile=pr.data,rows=fr.data||[];$('other-name').textContent=profile.display_name||profile.username;$('other-handle').textContent='@'+profile.username;$('other-bio').textContent=profile.bio||'Sin descripción.';
  const avatar=makeAvatar(profile);avatar.id='other-avatar';$('other-avatar').replaceWith(avatar);$('other-post-count').textContent=(po.data||[]).length;$('other-followers').textContent=rows.filter(x=>x.following_id===id).length;$('other-following').textContent=rows.filter(x=>x.follower_id===id).length;
  const following=rows.some(x=>x.follower_id===user.id&&x.following_id===id),btn=$('follow-btn');btn.disabled=false;btn.textContent=following?'Dejar de seguir':'Seguir';btn.onclick=()=>toggleFollow(id);
  $('other-profile').classList.remove('hidden');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));renderPosts(po.data||[],$('other-feed'));window.scrollTo(0,0)
 }
-async function toggleFollow(id){
+función asíncrona toggleFollow(id){
  if(!user)return alert('Inicia sesión para seguir personas.');if(id===user.id)return;const btn=$('follow-btn');if(btn.disabled)return;
  btn.disabled=true;const oldText=btn.textContent;btn.textContent='Actualizando...';
  try{
@@ -274,7 +273,7 @@ async function toggleFollow(id){
  }catch(error){btn.disabled=false;btn.textContent=oldText;alert(error.message||'No se pudo actualizar el seguimiento.')}
 }
 function closeOther(){$('other-profile').classList.add('hidden');$('profile').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('nav button')[3].classList.add('active')}
-async function publish(){
+función asíncrona publish(){
  if(!user)return alert('Inicia sesión para publicar.');const content=$('post-input').value.trim();if(!content)return;
  $('publish-btn').disabled=true;const {error}=await db.from('posts').insert({user_id:user.id,content});$('publish-btn').disabled=false;
  if(error)alert('No se pudo publicar: '+error.message);else{$('post-input').value='';await loadAll()}
@@ -285,29 +284,29 @@ function notificationText(n){
  const actor=prof(n.actor_id),name=actor?.display_name||actor?.username||'Alguien';
  if(n.type==='follow')return name+' comenzó a seguirte.';
  if(n.type==='like')return name+' indicó que le gusta tu publicación.';
- if(n.type==='comment')return name+' comentó tu publicación.';
- return name+' tienes una nueva notificación.';
+ if(n.type==='comment')return name+' comenta tu publicación.';
+ return nombre+'tienes una nueva notificación.';
 }
 function renderNotificationBadge(){
  const unread=notifications.filter(n=>!n.is_read).length,badge=$('notification-count');
  badge.textContent=unread>99?'99+':String(unread);badge.classList.toggle('hidden',unread===0)
 }
-async function loadNotifications(){
+función asíncrona loadNotifications(){
  if(!user){$('notification-list').textContent='Inicia sesión para ver tus notificaciones.';notifications=[];renderNotificationBadge();return}
  const {data,error}=await db.from('notifications').select('id,user_id,actor_id,type,post_id,comment_id,is_read,created_at').eq('user_id',user.id).order('created_at',{ascending:false}).limit(50);
  if(error){$('notification-list').textContent='No se pudieron cargar las notificaciones: '+error.message;return}
- notifications=data||[];renderNotificationBadge();const box=$('notification-list');box.innerHTML='';
+ notificaciones=datos||[];renderNotificationBadge();const box=$('notification-list');box.innerHTML='';
  if(!notifications.length){box.textContent='Todavía no tienes notificaciones.';return}
- notifications.forEach(n=>{
+ notificaciones.forEach(n=>{
   const row=document.createElement('div');row.className='notification'+(n.is_read?'':' unread');
   const icon=document.createElement('span');icon.className='notification-icon';icon.textContent=n.type==='follow'?'👤':n.type==='like'?'♥':'💬';
   const content=document.createElement('div'),message=document.createElement('p'),date=document.createElement('span');
-  message.textContent=notificationText(n);date.className='muted';date.textContent=dt(n.created_at);content.append(message,date);row.append(icon,content);
+  mensaje.textoContenido=notificationText(n);fecha.className='muted';fecha.textoContenido=dt(n.created_at);contenido.append(mensaje,fecha);fila.append(icono,contenido);
   row.title='Toca para abrir el contenido relacionado';row.onclick=()=>openNotification(n);
   box.append(row)
  })
 }
-async function openNotification(n){
+Función asíncrona openNotification(n){
  if(!user)return;
  if(!n.is_read){
   const {error}=await db.from('notifications').update({is_read:true}).eq('id',n.id).eq('user_id',user.id);
@@ -328,18 +327,18 @@ async function openNotification(n){
   if(!target){await loadAll();target=$('post-'+n.post_id)}
   if(!target){alert('No se encontró esa publicación. Puede que haya sido eliminada o no esté disponible.');return}
   const destination=n.comment_id?$('comment-'+n.comment_id):target;
-  (destination||target).scrollIntoView({behavior:'smooth',block:'center'});
-  (destination||target).classList.add('notification-target');
-  setTimeout(()=>{(destination||target).classList.remove('notification-target')},3500);
-  return;
+  (destino||objetivo).scrollIntoView({comportamiento:'suave',bloqueo:'centro'});
+  (destino||objetivo).classList.add('notification-target');
+  setTimeout(()=>{(destino||objetivo).classList.remove('notification-target')},3500);
+  devolver;
  }
  alert('Esta notificación no tiene un contenido relacionado disponible.');
 }
-async function markAllRead(){
+función asíncrona markAllRead(){
  if(!user)return;const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',user.id).eq('is_read',false);
- if(error){alert('No se pudieron marcar como leídas: '+error.message);return}await loadNotifications()
+ if(error){alert('No se pudo marcar como leídas: '+error.message);return}await loadNotifications()
 }
-(async function init(){const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()})();
+(función asíncrona init(){const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()})();
 </script>
 </body>
 </html>
