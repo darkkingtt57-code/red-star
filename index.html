@@ -49,7 +49,7 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 .chat-bubble{max-width:84%;padding:10px 12px;border-radius:14px;margin:8px 0;overflow-wrap:anywhere;white-space:pre-wrap;line-height:1.4}
 .chat-bubble.mine{background:var(--black);color:#fff;margin-left:auto;border-bottom-right-radius:4px}
 .chat-bubble.theirs{background:#fff;border:1px solid #e5e5e8;margin-right:auto;border-bottom-left-radius:4px}
-.chat-time{font-size:10px;opacity:.7;margin-top:5px;text-align:right}
+.chat-time{font-size:10px;opacity:.78;margin-top:5px;text-align:right}.message-ticks{font-weight:800;letter-spacing:-2px;margin-left:4px;color:#aeb4bd}.message-ticks.read{color:#35a8ff}
 .chat-compose{display:flex;gap:8px;align-items:center}.chat-compose input{flex:1;min-width:0;margin:0}
 .inbox-item{display:flex;align-items:center;gap:10px;padding:12px 2px;border-bottom:1px solid #eee;cursor:pointer}
 .inbox-item:active{background:#fff0f1}.inbox-copy{min-width:0;flex:1}.inbox-copy strong,.inbox-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -198,7 +198,7 @@ async function toggleLike(id){if(!user)return alert('Inicia sesión para reaccio
 async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const r=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll()}
 async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'RED STAR',text:post.content||'Mira esta publicación en RED STAR',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Enlace copiado.')}else prompt('Copia este enlace:',url)}catch(e){if(e.name!=='AbortError')alert('No se pudo compartir.')}}
 function searchPosts(){const q=$('post-search').value.toLowerCase().trim();renderPosts(posts.filter(x=>(x.content||'').toLowerCase().includes(q)),$('search-results'))}
-async function searchPeople(){const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);if(error){$('people-results').textContent='Error: '+error.message;return}$('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(p=>{const row=document.createElement('div');row.className='user-row';constlabel=document.createElement('span');label.textContent=(p.display_name||p.username)+' · @'+p.username;const b=document.createElement('button');b.className='secondary';b.textContent='Ver perfil';b.onclick=()=>openOtherProfile(p.id);row.append(label,b);$('people-results').append(row)});if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'}
+async function searchPeople(){const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);if(error){$('people-results').textContent='Error: '+error.message;return}$('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(p=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=(p.display_name||p.username)+' · @'+p.username;const b=document.createElement('button');b.className='secondary';b.textContent='Ver perfil';b.onclick=()=>openOtherProfile(p.id);row.append(label,b);$('people-results').append(row)});if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'}
 async function loadMyProfile(){if(!user)return;const [pr,fr]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).maybeSingle(),db.from('follows').select('follower_id,following_id')]);if(pr.error){setMessage('profile-msg','Error al leer perfil: '+pr.error.message,true);return}if(fr.error){setMessage('profile-msg','Error al leer seguidores: '+fr.error.message,true);return}const p=pr.data;if(!p){setMessage('profile-msg','No se encontró tu perfil automático. Revisa el trigger de creación de perfiles.',true);return}const rows=fr.data||[];$('display-name').value=p.display_name||'';$('username').value=p.username||'';$('avatar-url').value=p.avatar_url||'';$('bio').value=p.bio||'';$('my-name').textContent=p.display_name||p.username||'Mi perfil';$('my-handle').textContent=p.username?'@'+p.username:'';$('my-bio').textContent=p.bio||'Añade una descripción.';const av=makeAvatar(p);av.id='my-avatar';$('my-avatar').replaceWith(av);$('my-posts-count').textContent=posts.filter(x=>x.user_id===user.id).length;$('my-followers').textContent=rows.filter(x=>x.following_id===user.id).length;$('my-following').textContent=rows.filter(x=>x.follower_id===user.id).length;renderPosts(posts.filter(x=>x.user_id===user.id),$('my-feed'))}
 $('avatar-file').addEventListener('change',e=>{const f=e.target.files?.[0]||null;selectedAvatarFile=f;if(!f){$('avatar-preview').style.display='none';return}if(!['image/jpeg','image/png','image/webp'].includes(f.type)){selectedAvatarFile=null;e.target.value='';setMessage('avatar-msg','Formato no admitido. Usa JPG, PNG o WEBP.',true);return}if(f.size>5*1024*1024){selectedAvatarFile=null;e.target.value='';setMessage('avatar-msg','La imagen debe pesar menos de 5 MB.',true);return}$('avatar-preview').src=URL.createObjectURL(f);$('avatar-preview').style.display='block';$('avatar-url').value='';setMessage('avatar-msg','Foto seleccionada. Se subirá al guardar.')});
 async function uploadAvatar(file){const ext=({'image/jpeg':'jpg','image/png':'png','image/webp':'webp'}[file.type]||'jpg');const path=user.id+'/avatars/avatar-'+Date.now()+'.'+ext;const {error}=await db.storage.from(STORAGE_BUCKET).upload(path,file,{cacheControl:'3600',upsert:false,contentType:file.type});if(error)throw error;const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);return data.publicUrl}
@@ -216,7 +216,7 @@ async function loadInbox(){
  const {data,error}=await db.from('messages').select('id,sender_id,recipient_id,content,created_at,read_at').or('sender_id.eq.'+user.id+',recipient_id.eq.'+user.id).order('created_at',{ascending:false}).limit(300);
  if(error){$('inbox-list').textContent='No se pudieron cargar los mensajes: '+error.message+' · Comprueba que ejecutaste el SQL de RED STAR 2.1.';return}
  messageInboxRows=data||[];
- const ids=[...new Set(messageInboxRows.map(m=>m.sender_id===user.id?m.recipient_id:m.sender_id))];
+ const ids=[...newSet(messageInboxRows.map(m=>m.sender_id===user.id?m.recipient_id:m.sender_id))];
  let peerProfiles=[];
  if(ids.length){const r=await db.from('profiles').select('id,username,display_name,avatar_url').in('id',ids);if(r.error){$('inbox-list').textContent='No se pudieron cargar los perfiles: '+r.error.message;return}peerProfiles=r.data||[]}
  const box=$('inbox-list');box.innerHTML='';
@@ -272,7 +272,8 @@ async function loadThread(){
  rows.forEach(m=>{
   const bubble=document.createElement('div');bubble.className='chat-bubble '+(m.sender_id===user.id?'mine':'theirs');
   const content=document.createElement('div');content.textContent=m.content;
-  const time=document.createElement('div');time.className='chat-time';time.textContent=dt(m.created_at)+(m.sender_id===user.id?(m.read_at?' · Leído':' · Enviado'):'');
+  const time=document.createElement('div');time.className='chat-time';time.textContent=dt(m.created_at);
+  if(m.sender_id===user.id){const ticks=document.createElement('span');ticks.className='message-ticks'+(m.read_at?' read':'');ticks.textContent='✓✓';ticks.title=m.read_at?'Leído':'Entregado';time.append(ticks)}
   bubble.append(content,time);box.append(bubble);
  });
  box.scrollTop=box.scrollHeight;
@@ -288,6 +289,9 @@ $('message-form').addEventListener('submit',async e=>{
  if(error){setMessage('message-status','No se pudo enviar: '+error.message,true);return}
  $('message-input').value='';setMessage('message-status','Mensaje enviado.');await loadThread();await loadInbox();
 });
+
+// Actualiza los vistos para que quien envió el mensaje vea las dos marcas azules.
+setInterval(()=>{if(user&&activeChatUserId&&!$('chat-panel').classList.contains('hidden'))loadThread()},5000);
 
 function notificationText(n){const p=prof(n.actor_id),name=p?.display_name||p?.username||'Alguien';if(n.type==='follow')return name+' comenzó a seguirte.';if(n.type==='like')return name+' indicó que le gusta tu publicación.';if(n.type==='comment')return name+' comentó tu publicación.';return name+' tienes una nueva notificación.'}
 function renderNotificationBadge(){const count=notifications.filter(n=>!n.is_read).length,b=$('notification-count');b.textContent=count>99?'99+':String(count);b.classList.toggle('hidden',count===0)}
