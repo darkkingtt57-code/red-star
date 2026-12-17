@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+   <!DOCTYPE html>
 <html lang="es">
 <head>
 <meta charset="UTF-8">
@@ -46,6 +46,7 @@ Botón .actions, botón .comment-actions{border:0;background:none;padding:7px;co
 .stats span{font-size:12px;color:var(--muted)}
 .user-row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid #eee}
 footer{text-align:center;color:#999;padding:25px;font-size:12px}
+.avatar-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:8px 0 12px;border:2px solid #eee}footer{text-align:center;color:#999;padding:25px;font-size:12px}
 .avatar-preview{width:90px;height:90px;border-radius:50%;object-fit:cover;display:block;margin:8px 0 12px;border:2px solid #eee}
 .file-button{display:inline-block;background:var(--black);color:#fff;padding:10px 14px;border-radius:8px;font-weight:bold;margin:5px 0 12px}
 .status{font-size:13px;line-height:1.4}
@@ -92,9 +93,7 @@ footer{text-align:center;color:#999;padding:25px;font-size:12px}
 <section id="messages" class="page"><div class="card"><h2>Mensajes</h2><p>La mensajería privada llegará en una próxima etapa.</p></div></section>
 <section id="notifications" class="page">
 <div class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2>Notificaciones 🔔</h2><button class="secundario" onclick="markAllRead()">Marcar todas como leídas</button></div><div id="notification-list">Inicia sesión para ver tus notificaciones.</div></div>
-</section>
-
-<section id="profile" class="page">
+</section><section id="profile" class="page">
 <div class="card"><h2>Mi perfil</h2><div class="profile-top"><div id="my-avatar" class="avatar">★</div><div><strong id="my-name">Mi perfil</strong><div class="muted" id="my-handle"></div></div></div>
 <div class="stats"><div><strong id="my-posts-count">0</strong><span>Publicaciones</span></div><div><strong id="my-followers">0</strong><span>Seguidores</span></div><div><strong id="my-following">0</strong><span>Seguidos</span></div></div><p id="my-bio">Añade una descripción.</p></div>
 <div class="card"><h3>Editar perfil</h3><form id="edit-profile">
@@ -181,10 +180,7 @@ function renderPosts(list,box){
  list.forEach(post=>{
   const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
   const head=document.createElement('div');head.className='post-head';head.append(makeAvatar(profile));
-  const info=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
-  display.textContent=profile?.display_name||profile?.username||'Usuario de Red Star';handle.className='muted';handle.textContent=profile?.username?'@'+profile.username:'Miembro';date.className='muted';date.textContent=dt(post.created_at);info.append(display,handle,date);head.append(info);
-  const body=document.createElement('p');body.className='post-text';body.textContent=post.content||'';card.append(head,body);
-  const actions=document.createElement('div');actions.className='actions';const postLikes=likes.filter(x=>x.post_id===post.id);const isLiked=!!user&&postLikes.some(x=>x.user_id===user.id);
+  const postLikes=likes.filter(x=>x.post_id===post.id);const isLiked=!!user&&postLikes.some(x=>x.user_id===user.id);
   const likeButton=document.createElement('button');likeButton.className=isLiked?'liked':'';likeButton.textContent=(isLiked?'♥':'♡')+' Me gusta ('+postLikes.length+')';likeButton.disabled=!user;likeButton.onclick=()=>toggleLike(post.id);actions.append(likeButton);
   const commentButton=document.createElement('button');commentButton.textContent='💬 Comentar ('+comments.filter(x=>x.post_id===post.id).length+')';actions.append(commentButton);
   constshareButton=document.createElement('button');shareButton.textContent='↗ Compartir';shareButton.onclick=()=>sharePost(post);actions.append(shareButton);
@@ -338,7 +334,7 @@ función asíncrona markAllRead(){
  if(!user)return;const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',user.id).eq('is_read',false);
  if(error){alert('No se pudo marcar como leídas: '+error.message);return}await loadNotifications()
 }
-(función asíncrona init(){const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()})();
+(función asíncrona init(){const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()}());
 </script>
 </body>
 </html>
