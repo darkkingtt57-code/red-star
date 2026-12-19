@@ -33,18 +33,8 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 .actions,.comment-actions{display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap;border-top:1px solid #eee;padding:8px 0;margin-top:10px}
 .actions button,.comment-actions button{border:0;background:none;padding:8px;color:#555;font-weight:600}
 .liked{color:var(--red)!important}.comment-area{background:#fafafa;padding:10px;border-radius:10px;margin-top:10px}
-.comment{padding:9px 0;border-bottom:1px solid #eee}
-.comment-form{display:flex;align-items:center;gap:8px;margin-top:11px;padding:6px 7px 6px 14px;background:#fff;border:1px solid #e5e6eb;border-radius:999px;box-shadow:0 2px 8px #11121608;transition:border-color .18s,box-shadow .18s}
-.comment-form:focus-within{border-color:#ed2939;box-shadow:0 0 0 3px #ed293914}
-.comment-form input{flex:1;min-width:0;margin:0;padding:9px 0;border:0!important;outline:0!important;box-shadow:none!important;background:transparent!important;border-radius:0;font-size:14px}
-.comment-form input:focus{outline:0}.comment-form input::placeholder{color:#9699a2}
-.comment-form .comment-icon{width:38px;height:38px;min-width:38px;border:0;border-radius:50%;display:grid;place-items:center;padding:0;background:#f2f2f5;color:#666;transition:transform .15s,background .15s,color .15s}
-.comment-form .comment-send,.comment-form .voice-button{background:var(--red);color:#fff;border:0;border-radius:50%;width:40px;height:40px;min-width:40px;display:grid;place-items:center;padding:0;box-shadow:0 3px 9px #ed293933}
-.comment-form .comment-send:active,.comment-form .voice-button:active{transform:scale(.94)}
-.comment-form .voice-button.recording{background:#202127;color:#fff;animation:recordPulse 1.2s infinite}
-.comment-form button svg{width:19px;height:19px;display:block;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-.comment-form button:disabled{opacity:.45}.voice-player{display:block;width:100%;max-width:360px;margin:8px 0}
-@keyframes recordPulse{50%{box-shadow:0 0 0 6px #ed293926}}
+.comment{padding:9px 0;border-bottom:1px solid #eee}.comment-form{display:flex;gap:7px;margin-top:9px}
+.comment-form input{flex:1;min-width:0;margin:0}.comment-form button{white-space:nowrap}.voice-button{border:1px solid var(--red)!important;color:var(--red)!important;border-radius:9px!important;padding:8px 10px!important}.voice-player{display:block;width:100%;max-width:360px;margin:8px 0}
 .reply-list{margin:10px 0 0 12px;padding-left:10px;border-left:2px solid var(--red)}
 .hidden{display:none!important}.stats{display:flex;gap:22px;margin:14px 0}
 .stats strong,.stats span{display:block;text-align:center}.stats span{font-size:12px;color:var(--muted)}
@@ -69,10 +59,7 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 .inbox-item:active{background:#fff0f1}.inbox-copy{min-width:0;flex:1}.inbox-copy strong,.inbox-copy span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .inbox-unread{background:#fff0f1;color:var(--red);border-radius:20px;padding:3px 8px;font-size:11px;font-weight:bold}
 .message-search-row{padding:9px 0;border-bottom:1px solid #eee;display:flex;align-items:center;justify-content:space-between;gap:8px}
-\n
-#runtime-error{display:none;margin:12px auto;padding:13px 15px;max-width:760px;background:#fff0f1;border:1px solid #ed2939;border-radius:12px;color:#8f1724;font-size:13px;line-height:1.45;overflow-wrap:anywhere}
-#runtime-error strong{display:block;margin-bottom:4px}
-</style>
+\n</style>
 </head>
 <body>
 <header><div class="brand">★ RED <b>STAR</b></div><div class="header-tools"><button class="header-icon" onclick="page('explore',document.querySelectorAll('nav button')[1])" aria-label="Buscar">⌕</button><span class="bell-wrap"><button class="header-icon" onclick="showNotifications()" aria-label="Notificaciones">♧<span id="notification-count" class="badge-count hidden">0</span></button></span><button class="account-trigger" id="account-trigger" onclick="toggleAccountMenu()" aria-label="Menú de cuenta">★</button></div><div id="account-menu" class="account-menu hidden"><strong>Tu cuenta</strong><span id="account-email" class="account-email"></span><button onclick="closeAccountMenu();page('profile',document.querySelectorAll('nav button')[4])">◉ Mi perfil y configuración</button><button class="logout" onclick="closeAccountMenu();logout()">↪ Cerrar sesión</button></div></header>
@@ -84,7 +71,6 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 <button onclick="page('profile',this)"><span class="nav-icon">◉</span><span>Perfil</span></button>
 </nav>
 <main>
-<div id="runtime-error" role="alert"><strong>RED STAR encontró un problema.</strong><span id="runtime-error-text"></span></div>
 <section class="card" id="auth">
 <h2>Únete a <span style="color:var(--red)">RED STAR</span> ★</h2>
 <h3>Crear cuenta</h3><form id="register">
@@ -144,21 +130,11 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 </main>
 <footer>RED STAR ★ · Conectando personas</footer>
 <script>'use strict';
-function showRuntimeError(message){
- const panel=document.getElementById('runtime-error');
- const detail=document.getElementById('runtime-error-text');
- if(panel&&detail){detail.textContent=String(message||'Error desconocido');panel.style.display='block';}
- const feed=document.getElementById('feed');
- if(feed&&!feed.textContent.trim())feed.textContent='No se pudo iniciar RED STAR. Revisa el mensaje de error que aparece arriba.';
-}
-window.addEventListener('error',e=>showRuntimeError(e.message||'Error al ejecutar la aplicación.'));
-window.addEventListener('unhandledrejection',e=>showRuntimeError(e.reason?.message||e.reason||'Error inesperado al cargar datos.'));
 // Red de seguridad: ningún formulario puede provocar una navegación HTML tradicional.
 document.addEventListener('submit',e=>e.preventDefault(),true);
 const SUPABASE_URL='https://exdexghqkwoypkolmhdl.supabase.co';
 const SUPABASE_ANON_KEY='sb_publishable_no2QZRpfJnRzCXvk_6cLEw_8Al-vowS';
 const STORAGE_BUCKET='red-star-media';
-if(!window.supabase||typeof window.supabase.createClient!=='function'){showRuntimeError('No se pudo cargar el servicio de conexión. Comprueba tu conexión a internet y vuelve a abrir RED STAR.');throw new Error('No se cargó la biblioteca de conexión de Supabase.')}
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY);
 let user=null,posts=[],comments=[],likes=[],commentLikes=[],profiles=[],follows=[],notifications=[],selectedAvatarFile=null;
 const $=id=>document.getElementById(id);
@@ -198,10 +174,7 @@ function makeAvatar(p){if(p?.avatar_url){const im=document.createElement('img');
 function renderPosts(list,box){
  box.innerHTML='';if(!list.length){box.textContent='Todavía no hay publicaciones.';return}
  list.forEach(post=>{
- const card = document.createElement('article');
-  card.className = 'card';
-  card.id = 'post-' + post.id;
-  const profile = prof(post.user_id);
+ const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
  const head=document.createElement('div');head.className='post-head';head.append(makeAvatar(profile));
  const info=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
  display.textContent=profile?.display_name||profile?.username||'Usuario de RED STAR';handle.className='muted';handle.textContent=profile?.username?'@'+profile.username:'Miembro';date.className='muted';date.textContent=dt(post.created_at);info.append(display,handle,date);head.append(info);
@@ -213,9 +186,8 @@ function renderPosts(list,box){
  if(user?.id===post.user_id){const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>deletePost(post.id);actions.append(del)}
  card.append(actions);const area=document.createElement('div');area.className='comment-area';
  comments.filter(x=>x.post_id===post.id&&!x.parent_id).forEach(c=>area.append(renderComment(c,post.id)));
- const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder=user?'Escribe un comentario...':'Inicia sesión para comentar';input.disabled=!user;input.setAttribute('aria-label','Escribe un comentario');
- const voice=document.createElement('button');voice.type='button';voice.className='comment-icon voice-button';voice.disabled=!user;voice.title='Grabar comentario de voz';voice.setAttribute('aria-label','Grabar comentario de voz');voice.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg>';voice.onclick=()=>recordVoiceComment(post.id,voice);
- constsend=document.createElement('button');send.type='submit';send.className='comment-send';send.disabled=!user;send.title='Enviar comentario';send.setAttribute('aria-label','Enviar comentario');send.innerHTML='<svg viewBox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4Z"></path></svg>';form.append(input,voice,send);
+ const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder=user?'Escribe un comentario...':'Inicia sesión para comentar';input.disabled=!user;
+ const send=document.createElement('button');send.className='primary';send.textContent='Enviar';send.disabled=!user;const voice=document.createElement('button');voice.type='button';voice.className='voice-button';voice.textContent='🎙️ Grabar voz';voice.disabled=!user;voice.onclick=()=>recordVoiceComment(post.id,voice);form.append(input,send,voice);
  form.onsubmit=e=>{e.preventDefault();createComment(post.id,input.value,null,e.currentTarget)};commentButton.onclick=()=>input.focus();area.append(form);card.append(area);box.append(card)
  })
 }
@@ -226,12 +198,12 @@ function renderComment(c,postId){
  const like=document.createElement('button');like.className=liked?'liked':'';like.textContent=(liked?'♥':'♡')+' Me gusta ('+reactions.length+')';like.disabled=!user;like.onclick=()=>toggleCommentLike(c.id);actions.append(like);
  const reply=document.createElement('button');reply.textContent='Responder';reply.disabled=!user;actions.append(reply);
  if(user?.id===c.user_id){const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>deleteComment(c.id);actions.append(del)}
- box.append(actions);const form=document.createElement('form');form.className='comment-form hidden';const input=document.createElement('input');input.placeholder='Escribe tu respuesta...';input.setAttribute('aria-label','Escribe tu respuesta');const send=document.createElement('button');send.type='submit';send.className='comment-send';send.title='Enviar respuesta';send.setAttribute('aria-label','Enviar respuesta');send.innerHTML='<svg viewBox="0 0 24 24"><path d="M22 2 11 13"></path><path d="m22 2-7 20-4-9-9-4Z"></path></svg>';form.append(input,send);
+ box.append(actions);const form=document.createElement('form');form.className='comment-form hidden';const input=document.createElement('input');input.placeholder='Escribe tu respuesta...';const send=document.createElement('button');send.className='primary';send.textContent='Enviar';form.append(input,send);
  reply.onclick=()=>{form.classList.toggle('hidden');input.focus()};form.onsubmit=e=>{e.preventDefault();createComment(postId,input.value,c.id,e.currentTarget)};box.append(form);
  const replies=comments.filter(x=>x.parent_id===c.id);if(replies.length){const list=document.createElement('div');list.className='reply-list';replies.forEach(x=>list.append(renderComment(x,postId)));box.append(list)}return box
 }
 async function deletePost(id){if(!user||!confirm('¿Eliminar publicación?'))return;const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',user.id);if(error)alert('No se pudo eliminar: '+error.message);else await loadAll(true)}
-async function createComment(postId,content,parentId,form){if(!user)return alert('Inicia sesión para comentar.');content=content.trim();if(!content)return;const btn=form?.querySelector('button[type=submit]');if(btn){btn.disabled=true;btn.setAttribute('aria-label','Enviando comentario')}try{const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:parentId,content,comment_type:'text'});if(error)throw error;await loadAll(true)}catch(err){alert('No se pudo enviar: '+err.message)}finally{if(btn){btn.disabled=false;btn.setAttribute('aria-label',parentId?'Enviar respuesta':'Enviar comentario')}}}
+async function createComment(postId,content,parentId,form){if(!user)return alert('Inicia sesión para comentar.');content=content.trim();if(!content)return;const btn=form?.querySelector('button[type=submit],button:not([type])');if(btn){btn.disabled=true;btn.textContent='Enviando...'}try{const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:parentId,content,comment_type:'text'});if(error)throw error;await loadAll(true)}catch(err){alert('No se pudo enviar: '+err.message)}finally{if(btn){btn.disabled=false;btn.textContent='Enviar'}}}
 let activeRecorder=null,recordingStream=null;
 async function recordVoiceComment(postId,button){
  if(!user)return alert('Inicia sesión para comentar.');
@@ -242,11 +214,11 @@ async function recordVoiceComment(postId,button){
   recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
   activeRecorder=new MediaRecorder(recordingStream,mime?{mimeType:mime}:undefined);
-  const recorder=activeRecorder;let finished=false;
-  button.innerHTML='<svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2"></rect></svg>';button.title='Detener y enviar audio';button.setAttribute('aria-label','Detener y enviar audio');button.classList.add('recording');
+  const recorder=activeRecorder;const original=button.textContent;let finished=false;
+  button.textContent='⏹️ Detener y enviar';button.classList.add('recording');
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
   recorder.onerror=()=>{alert('No se pudo grabar el audio.');cleanup()};
-  const cleanup=()=>{recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;button.innerHTML='<svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"></rect><path d="M5 11a7 7 0 0 0 14 0M12 18v3m-4 0h8"></path></svg>';button.title='Grabar comentario de voz';button.setAttribute('aria-label','Grabar comentario de voz');button.classList.remove('recording')};
+  const cleanup=()=>{recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;button.textContent=original;button.classList.remove('recording')};
   button.onclick=async()=>{
    if(finished)return;finished=true;button.disabled=true;recorder.stop();
    await new Promise(resolve=>{recorder.onstop=resolve});
@@ -265,8 +237,7 @@ async function recordVoiceComment(postId,button){
 }
 async function deleteComment(id){if(!user||!confirm('¿Eliminar comentario?'))return;const {error}=await db.from('comments').delete().eq('id',id).eq('user_id',user.id);if(error)alert(error.message);else await loadAll(true)}
 async function toggleLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=likes.find(x=>x.post_id===id&&x.user_id===user.id);const r=old?await db.from('post_likes').delete().eq('id',old.id):await db.from('post_likes').insert({post_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}
-async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const r=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}
-async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'RED STAR',text:post.content||'Mira esta publicación en RED STAR',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Enlace copiado.')}else prompt('Copia este enlace:',url)}catch(e){if(e.name!=='AbortError')alert('No se pudo compartir.')}}
+async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const r=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'RED STAR',text:post.content||'Mira esta publicación en RED STAR',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Enlace copiado.')}else prompt('Copia este enlace:',url)}catch(e){if(e.name!=='AbortError')alert('No se pudo compartir.')}}
 function searchPosts(){const q=$('post-search').value.toLowerCase().trim();renderPosts(posts.filter(x=>(x.content||'').toLowerCase().includes(q)),$('search-results'))}
 async function searchPeople(){const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);if(error){$('people-results').textContent='Error: '+error.message;return}$('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(p=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=(p.display_name||p.username)+' · @'+p.username;const b=document.createElement('button');b.className='secondary';b.textContent='Ver perfil';b.onclick=()=>openOtherProfile(p.id);row.append(label,b);$('people-results').append(row)});if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'}
 async function loadMyProfile(){if(!user)return;const [pr,fr]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).maybeSingle(),db.from('follows').select('follower_id,following_id')]);if(pr.error){setMessage('profile-msg','Error al leer perfil: '+pr.error.message,true);return}if(fr.error){setMessage('profile-msg','Error al leer seguidores: '+fr.error.message,true);return}const p=pr.data;if(!p){setMessage('profile-msg','No se encontró tu perfil automático. Revisa el trigger de creación de perfiles.',true);return}const rows=fr.data||[];$('display-name').value=p.display_name||'';$('username').value=p.username||'';$('avatar-url').value=p.avatar_url||'';$('bio').value=p.bio||'';$('my-name').textContent=p.display_name||p.username||'Mi perfil';$('my-handle').textContent=p.username?'@'+p.username:'';$('my-bio').textContent=p.bio||'Añade una descripción.';const av=makeAvatar(p);av.id='my-avatar';$('my-avatar').replaceWith(av);$('my-posts-count').textContent=posts.filter(x=>x.user_id===user.id).length;$('my-followers').textContent=rows.filter(x=>x.following_id===user.id).length;$('my-following').textContent=rows.filter(x=>x.follower_id===user.id).length;renderPosts(posts.filter(x=>x.user_id===user.id),$('my-feed'))}
@@ -275,7 +246,7 @@ async function uploadAvatar(file){const ext=({'image/jpeg':'jpg','image/png':'pn
 $('edit-profile').addEventListener('submit',async e=>{e.preventDefault();if(!user)return;const username=$('username').value.trim().replace(/^@/,'');if(!/^[A-Za-z0-9_]{3,30}$/.test(username))return setMessage('profile-msg','Usa de 3 a 30 caracteres: letras, números o guion bajo.',true);const btn=$('save-profile-btn');btn.disabled=true;try{let avatarUrl=$('avatar-url').value.trim()||null;if(selectedAvatarFile){avatarUrl=await uploadAvatar(selectedAvatarFile);selectedAvatarFile=null;$('avatar-file').value=''}const values={display_name:$('display-name').value.trim()||username,username,avatar_url:avatarUrl,bio:$('bio').value.trim()};const {error}=await db.from('profiles').update(values).eq('id',user.id);if(error)throw error;setMessage('profile-msg','¡Perfil guardado!');await loadAll(true);await loadMyProfile()}catch(err){setMessage('profile-msg','No se pudo guardar: '+err.message,true)}finally{btn.disabled=false}});
 async function openOtherProfile(id){if(!user)return alert('Inicia sesión para ver perfiles.');const [pr,fr,po]=await Promise.all([db.from('profiles').select('*').eq('id',id).single(),db.from('follows').select('follower_id,following_id'),db.from('posts').select('id,user_id,content,created_at').eq('user_id',id).order('created_at',{ascending:false})]);if(pr.error)return alert('No se pudo abrir el perfil: '+pr.error.message);if(fr.error)return alert(fr.error.message);if(po.error)return alert('No se pudieron cargar las publicaciones: '+po.error.message);const profile=pr.data,rows=fr.data||[];$('other-name').textContent=profile.display_name||profile.username;$('other-handle').textContent='@'+profile.username;$('other-bio').textContent=profile.bio||'Sin descripción.';const av=makeAvatar(profile);av.id='other-avatar';$('other-avatar').replaceWith(av);$('other-post-count').textContent=(po.data||[]).length;$('other-followers').textContent=rows.filter(x=>x.following_id===id).length;$('other-following').textContent=rows.filter(x=>x.follower_id===id).length;const following=rows.some(x=>x.follower_id===user.id&&x.following_id===id),btn=$('follow-btn');btn.disabled=false;btn.textContent=following?'Dejar de seguir':'Seguir';btn.onclick=()=>toggleFollow(id);$('other-profile').classList.remove('hidden');document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));renderPosts(po.data||[],$('other-feed'));window.scrollTo(0,0)}
 async function toggleFollow(id){if(!user||id===user.id)return;const btn=$('follow-btn');if(btn.disabled)return;btn.disabled=true;const old=btn.textContent;try{const {data:current,error}=await db.from('follows').select('id').eq('follower_id',user.id).eq('following_id',id).maybeSingle();if(error)throw error;if(current){const r=await db.from('follows').delete().eq('id',current.id);if(r.error)throw r.error}else{const r=await db.from('follows').insert({follower_id:user.id,following_id:id});if(r.error)throw r.error}await loadAll(true);await openOtherProfile(id)}catch(e){btn.disabled=false;btn.textContent=old;alert('No se pudo actualizar el seguimiento: '+e.message)}}
-function closeOther(){$('other-profile').classList.add('hidden');$('profile').classList.add('active');document.querySelectorAll('navbutton').forEach(x=>x.classList.remove('active'));document.querySelectorAll('nav button')[3].classList.add('active')}
+function closeOther(){$('other-profile').classList.add('hidden');$('profile').classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('nav button')[3].classList.add('active')}
 async function publish(){if(!user)return alert('Inicia sesión para publicar.');const content=$('post-input').value.trim();if(!content)return;const btn=$('publish-btn');btn.disabled=true;const {error}=await db.from('posts').insert({user_id:user.id,content});btn.disabled=false;if(error)alert('No se pudo publicar: '+error.message);else{$('post-input').value='';await loadAll(true)}}
 
 let activeChatUserId=null,activeChatProfile=null,messageInboxRows=[];
@@ -415,7 +386,7 @@ async function openNotification(n) {
   alert('Esta notificación no tiene contenido relacionado disponible.');
 }
 async function markAllRead(){if(!user)return;const {error}=await db.from('notifications').update({is_read:true}).eq('user_id',user.id).eq('is_read',false);if(error)alert(error.message);else await loadNotifications()}
-(async function init(){try{const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()}catch(err){showRuntimeError(err?.message||err)}})();
+(async function init(){const {data,error}=await db.auth.getSession();if(error){$('feed').textContent='No se pudo comprobar la sesión: '+error.message;return}user=data.session?.user||null;updateUI();await loadAll()})();
 </script>
 </body>
 </html>
