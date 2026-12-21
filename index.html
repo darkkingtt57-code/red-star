@@ -33,8 +33,8 @@ button{cursor:pointer}button:disabled{opacity:.5;cursor:not-allowed}
 .actions,.comment-actions{display:flex;justify-content:space-around;gap:5px;flex-wrap:wrap;border-top:1px solid #eee;padding:8px 0;margin-top:10px}
 .actions button,.comment-actions button{border:0;background:none;padding:8px;color:#555;font-weight:600}
 .liked{color:var(--red)!important}.comment-area{background:#fafafa;padding:10px;border-radius:10px;margin-top:10px}
-.comment{padding:9px 0;border-bottom:1px solid #eee}.comment-form{display:flex;gap:7px;margin-top:9px}
-.comment-form input{flex:1;min-width:0;margin:0}.comment-form button{white-space:nowrap}.voice-button{border:1px solid var(--red)!important;color:var(--red)!important;border-radius:9px!important;padding:8px 10px!important}.voice-player{display:block;width:100%;max-width:360px;margin:8px 0}
+.comment{padding:9px 0;border-bottom:1px solid #eee}.comment-form{display:flex;align-items:center;gap:9px;margin-top:12px;padding:7px;background:#fff;border:1px solid #e7e8ed;border-radius:999px;box-shadow:0 3px 12px #11111108}
+.comment-form input{flex:1;min-width:0;margin:0;padding:11px 12px;border:0!important;outline:0;background:transparent!important;border-radius:999px;font-size:14px}.comment-form button{white-space:nowrap}.comment-form .comment-send,.comment-form .voice-button{width:42px;height:42px;min-width:42px;padding:0!important;border:0!important;border-radius:50%!important;display:grid;place-items:center;font-size:18px;line-height:1}.comment-form .comment-send{background:var(--red);color:#fff}.comment-form .voice-button{background:#f0f1f4;color:#25262d;border:1px solid #e5e6eb!important}.comment-form .voice-button.recording{background:#ffe8ea;color:#c91f30;box-shadow:0 0 0 4px #ed293922}.voice-preview{margin:10px 2px 2px;padding:12px;background:#fff;border:1px solid #e7e8ed;border-radius:14px}.voice-preview audio{width:100%;display:block;margin-bottom:10px}.voice-preview-actions{display:flex;gap:8px;justify-content:flex-end}.voice-preview-actions button{border-radius:10px;padding:9px 13px;border:0;font-weight:700}.voice-preview .voice-discard{background:#f0f1f4;color:#333}.voice-preview .voice-send{background:var(--red);color:#fff}.voice-player{display:block;width:100%;max-width:360px;margin:8px 0}
 .reply-list{margin:10px 0 0 12px;padding-left:10px;border-left:2px solid var(--red)}
 .hidden{display:none!important}.stats{display:flex;gap:22px;margin:14px 0}
 .stats strong,.stats span{display:block;text-align:center}.stats span{font-size:12px;color:var(--muted)}
@@ -186,9 +186,9 @@ function renderPosts(list,box){
  if(user?.id===post.user_id){const del=document.createElement('button');del.textContent='Eliminar';del.onclick=()=>deletePost(post.id);actions.append(del)}
  card.append(actions);const area=document.createElement('div');area.className='comment-area';
  comments.filter(x=>x.post_id===post.id&&!x.parent_id).forEach(c=>area.append(renderComment(c,post.id)));
- const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.placeholder=user?'Escribe un comentario...':'Inicia sesión para comentar';input.disabled=!user;
- const send=document.createElement('button');send.className='primary';send.textContent='Enviar';send.disabled=!user;const voice=document.createElement('button');voice.type='button';voice.className='voice-button';voice.textContent='🎙️ Grabar voz';voice.disabled=!user;voice.onclick=()=>recordVoiceComment(post.id,voice);form.append(input,send,voice);
- form.onsubmit=e=>{e.preventDefault();createComment(post.id,input.value,null,e.currentTarget)};commentButton.onclick=()=>input.focus();area.append(form);card.append(area);box.append(card)
+ const form=document.createElement('form');form.className='comment-form';const input=document.createElement('input');input.type='text';input.placeholder=user?'Escribe un comentario...':'Inicia sesión para comentar';input.disabled=!user;
+ const send=document.createElement('button');send.type='submit';send.className='comment-send';send.textContent='➤';send.title='Enviar comentario';send.disabled=!user;const voice=document.createElement('button');voice.type='button';voice.className='voice-button';voice.textContent='🎙';voice.title='Grabar comentario de voz';voice.disabled=!user;const preview=document.createElement('div');preview.className='voice-preview hidden';voice._preview=preview;voice.onclick=()=>recordVoiceComment(post.id,voice);form.append(input,send,voice);
+ form.onsubmit=e=>{e.preventDefault();createComment(post.id,input.value,null,e.currentTarget)};commentButton.onclick=()=>input.focus();area.append(form,preview);card.append(area);box.append(card)
  })
 }
 function renderComment(c,postId){
@@ -203,41 +203,59 @@ function renderComment(c,postId){
  const replies=comments.filter(x=>x.parent_id===c.id);if(replies.length){const list=document.createElement('div');list.className='reply-list';replies.forEach(x=>list.append(renderComment(x,postId)));box.append(list)}return box
 }
 async function deletePost(id){if(!user||!confirm('¿Eliminar publicación?'))return;const {error}=await db.from('posts').delete().eq('id',id).eq('user_id',user.id);if(error)alert('No se pudo eliminar: '+error.message);else await loadAll(true)}
-async function createComment(postId,content,parentId,form){if(!user)return alert('Inicia sesión para comentar.');content=content.trim();if(!content)return;const btn=form?.querySelector('button[type=submit],button:not([type])');if(btn){btn.disabled=true;btn.textContent='Enviando...'}try{const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:parentId,content,comment_type:'text'});if(error)throw error;await loadAll(true)}catch(err){alert('No se pudo enviar: '+err.message)}finally{if(btn){btn.disabled=false;btn.textContent='Enviar'}}}
+async function createComment(postId,content,parentId,form){if(!user)return alert('Inicia sesión para comentar.');content=content.trim();if(!content)return;const btn=form?.querySelector('button[type=submit],button:not([type])'),oldLabel=btn?.textContent;if(btn){btn.disabled=true;btn.textContent='...'}try{const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:parentId,content,comment_type:'text'});if(error)throw error;await loadAll(true)}catch(err){alert('No se pudo enviar: '+err.message)}finally{if(btn){btn.disabled=false;btn.textContent=oldLabel||'Enviar'}}}
 let activeRecorder=null,recordingStream=null;
 async function recordVoiceComment(postId,button){
  if(!user)return alert('Inicia sesión para comentar.');
  if(!navigator.mediaDevices?.getUserMedia||!window.MediaRecorder)return alert('Tu navegador no permite grabar audio. Abre RED STAR desde Chrome actualizado.');
- if(activeRecorder)return alert('Ya hay una grabación en curso.');
- let chunks=[];
+ if(activeRecorder){
+  if(activeRecorder.button!==button)return alert('Ya hay otra grabación en curso.');
+  if(activeRecorder.recorder.state==='recording'){button.disabled=true;button.textContent='Procesando...';activeRecorder.recorder.stop();}
+  return;
+ }
+ const preview=button._preview;if(!preview)return;
  try{
   recordingStream=await navigator.mediaDevices.getUserMedia({audio:true});
   const mime=['audio/webm;codecs=opus','audio/webm','audio/mp4'].find(t=>MediaRecorder.isTypeSupported(t));
-  activeRecorder=new MediaRecorder(recordingStream,mime?{mimeType:mime}:undefined);
-  const recorder=activeRecorder;const original=button.textContent;let finished=false;
-  button.textContent='⏹️ Detener y enviar';button.classList.add('recording');
+  const recorder=new MediaRecorder(recordingStream,mime?{mimeType:mime}:undefined),chunks=[];
+  activeRecorder={recorder,button,stream:recordingStream};
+  button.textContent='■';button.title='Toca para detener la grabación';button.classList.add('recording');
   recorder.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};
-  recorder.onerror=()=>{alert('No se pudo grabar el audio.');cleanup()};
-  const cleanup=()=>{recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;button.textContent=original;button.classList.remove('recording')};
-  button.onclick=async()=>{
-   if(finished)return;finished=true;button.disabled=true;recorder.stop();
-   await new Promise(resolve=>{recorder.onstop=resolve});
+  recorder.onerror=()=>{alert('No se pudo grabar el audio.');recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;button.disabled=false;button.textContent='🎙';button.classList.remove('recording')};
+  recorder.onstop=()=>{
    const type=recorder.mimeType||'audio/webm',blob=new Blob(chunks,{type});
-   try{
-    if(blob.size>12*1024*1024)throw new Error('El audio supera 12 MB. Graba un mensaje más corto.');
-    const ext=type.includes('mp4')?'m4a':'webm';const path=user.id+'/comments/voice-'+Date.now()+'.'+ext;
-    const {error:uploadError}=await db.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:type});if(uploadError)throw uploadError;
-    const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-    const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:null,content:'🎙️ Comentario de voz',comment_type:'audio',audio_url:data.publicUrl});if(error)throw error;
-    await loadAll(true);
-   }catch(err){alert('No se pudo enviar el audio: '+err.message)}finally{cleanup();button.disabled=false;button.onclick=null}
+   recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;
+   button.disabled=false;button.textContent='🎙';button.title='Grabar otro audio';button.classList.remove('recording');button.onclick=()=>recordVoiceComment(postId,button);
+   if(!blob.size){alert('No se capturó audio. Inténtalo de nuevo.');return}
+   if(blob.size>12*1024*1024){alert('El audio supera 12 MB. Graba un mensaje más corto.');return}
+   if(preview._objectUrl)URL.revokeObjectURL(preview._objectUrl);const url=URL.createObjectURL(blob);preview._objectUrl=url;preview.innerHTML='';preview.classList.remove('hidden');
+   const label=document.createElement('div');label.className='muted';label.textContent='Escucha tu audio antes de publicarlo';
+   const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;
+   const actions=document.createElement('div');actions.className='voice-preview-actions';
+   const discard=document.createElement('button');discard.type='button';discard.className='voice-discard';discard.textContent='Descartar';
+   const send=document.createElement('button');send.type='button';send.className='voice-send';send.textContent='Enviar audio';
+   const clear=()=>{URL.revokeObjectURL(url);preview._objectUrl=null;preview.innerHTML='';preview.classList.add('hidden');button.disabled=false;};
+   discard.onclick=clear;
+   send.onclick=async()=>{
+    if(!user)return alert('Inicia sesión para comentar.');send.disabled=true;discard.disabled=true;send.textContent='Enviando...';
+    try{
+     constext=type.includes('mp4')?'m4a':'webm',path=user.id+'/comments/voice-'+Date.now()+'.'+ext;
+     const {error:uploadError}=await db.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:type});if(uploadError)throw uploadError;
+     const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+     const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:null,content:'🎙️ Comentario de voz',comment_type:'audio',audio_url:data.publicUrl});if(error)throw error;
+     clear();await loadAll(true);
+    }catch(err){alert('No se pudo enviar el audio: '+err.message);send.disabled=false;discard.disabled=false;send.textContent='Enviar audio'}
+   };
+   actions.append(discard,send);preview.append(label,player,actions);
   };
+  button.onclick=()=>{if(activeRecorder?.button===button&&recorder.state==='recording'){button.disabled=true;button.textContent='Procesando...';recorder.stop()}};
   recorder.start();
- }catch(err){recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;alert('No se pudo iniciar la grabación: '+err.message)}
+ }catch(err){recordingStream?.getTracks().forEach(t=>t.stop());recordingStream=null;activeRecorder=null;button.disabled=false;button.textContent='🎙';button.classList.remove('recording');alert('No se pudo iniciar la grabación: '+err.message)}
 }
 async function deleteComment(id){if(!user||!confirm('¿Eliminar comentario?'))return;const {error}=await db.from('comments').delete().eq('id',id).eq('user_id',user.id);if(error)alert(error.message);else await loadAll(true)}
 async function toggleLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=likes.find(x=>x.post_id===id&&x.user_id===user.id);const r=old?await db.from('post_likes').delete().eq('id',old.id):await db.from('post_likes').insert({post_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}
-async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const r=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'RED STAR',text:post.content||'Mira esta publicación en RED STAR',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Enlace copiado.')}else prompt('Copia este enlace:',url)}catch(e){if(e.name!=='AbortError')alert('No se pudo compartir.')}}
+async function toggleCommentLike(id){if(!user)return alert('Inicia sesión para reaccionar.');const old=commentLikes.find(x=>x.comment_id===id&&x.user_id===user.id);const r=old?await db.from('comment_likes').delete().eq('id',old.id):await db.from('comment_likes').insert({comment_id:id,user_id:user.id});if(r.error)alert(r.error.message);else await loadAll(true)}
+async function sharePost(post){const url=location.origin+location.pathname;try{if(navigator.share)await navigator.share({title:'RED STAR',text:post.content||'Mira esta publicación en RED STAR',url});else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText((post.content||'')+' '+url);alert('Enlace copiado.')}else prompt('Copia este enlace:',url)}catch(e){if(e.name!=='AbortError')alert('No se pudo compartir.')}}
 function searchPosts(){const q=$('post-search').value.toLowerCase().trim();renderPosts(posts.filter(x=>(x.content||'').toLowerCase().includes(q)),$('search-results'))}
 async function searchPeople(){const q=$('person-search').value.trim().replace(/^@/,'');if(!user){$('people-results').textContent='Inicia sesión para buscar personas.';return}if(q.length<2){$('people-results').textContent='Escribe al menos 2 caracteres.';return}const {data,error}=await db.from('profiles').select('id,username,display_name').ilike('username','%'+q+'%').limit(15);if(error){$('people-results').textContent='Error: '+error.message;return}$('people-results').innerHTML='';(data||[]).filter(x=>x.id!==user.id).forEach(p=>{const row=document.createElement('div');row.className='user-row';const label=document.createElement('span');label.textContent=(p.display_name||p.username)+' · @'+p.username;const b=document.createElement('button');b.className='secondary';b.textContent='Ver perfil';b.onclick=()=>openOtherProfile(p.id);row.append(label,b);$('people-results').append(row)});if(!$('people-results').children.length)$('people-results').textContent='No se encontraron personas.'}
 async function loadMyProfile(){if(!user)return;const [pr,fr]=await Promise.all([db.from('profiles').select('*').eq('id',user.id).maybeSingle(),db.from('follows').select('follower_id,following_id')]);if(pr.error){setMessage('profile-msg','Error al leer perfil: '+pr.error.message,true);return}if(fr.error){setMessage('profile-msg','Error al leer seguidores: '+fr.error.message,true);return}const p=pr.data;if(!p){setMessage('profile-msg','No se encontró tu perfil automático. Revisa el trigger de creación de perfiles.',true);return}const rows=fr.data||[];$('display-name').value=p.display_name||'';$('username').value=p.username||'';$('avatar-url').value=p.avatar_url||'';$('bio').value=p.bio||'';$('my-name').textContent=p.display_name||p.username||'Mi perfil';$('my-handle').textContent=p.username?'@'+p.username:'';$('my-bio').textContent=p.bio||'Añade una descripción.';const av=makeAvatar(p);av.id='my-avatar';$('my-avatar').replaceWith(av);$('my-posts-count').textContent=posts.filter(x=>x.user_id===user.id).length;$('my-followers').textContent=rows.filter(x=>x.following_id===user.id).length;$('my-following').textContent=rows.filter(x=>x.follower_id===user.id).length;renderPosts(posts.filter(x=>x.user_id===user.id),$('my-feed'))}
