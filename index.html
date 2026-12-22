@@ -174,7 +174,7 @@ function makeAvatar(p){if(p?.avatar_url){const im=document.createElement('img');
 function renderPosts(list,box){
  box.innerHTML='';if(!list.length){box.textContent='Todavía no hay publicaciones.';return}
  list.forEach(post=>{
- constcard=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
+ const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
  const head=document.createElement('div');head.className='post-head';head.append(makeAvatar(profile));
  const info=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
  display.textContent=profile?.display_name||profile?.username||'Usuario de RED STAR';handle.className='muted';handle.textContent=profile?.username?'@'+profile.username:'Miembro';date.className='muted';date.textContent=dt(post.created_at);info.append(display,handle,date);head.append(info);
@@ -228,9 +228,9 @@ async function recordVoiceComment(postId,button){
    button.disabled=false;button.textContent='🎙';button.title='Grabar otro audio';button.classList.remove('recording');button.onclick=()=>recordVoiceComment(postId,button);
    if(!blob.size){alert('No se capturó audio. Inténtalo de nuevo.');return}
    if(blob.size>12*1024*1024){alert('El audio supera 12 MB. Graba un mensaje más corto.');return}
-   if(preview._objectUrl)URL.revokeObjectURL(preview._objectUrl);const url=URL.createObjectURL(blob);preview._objectUrl=url;preview.innerHTML='';preview.classList.remove('hidden');
+   if(preview._objectUrl)URL.revokeObjectURL(preview._objectUrl);consturl=URL.createObjectURL(blob);preview._objectUrl=url;preview.innerHTML='';preview.classList.remove('hidden');
    const label=document.createElement('div');label.className='muted';label.textContent='Escucha tu audio antes de publicarlo';
-   constplayer=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;
+   const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;
    const actions=document.createElement('div');actions.className='voice-preview-actions';
    const discard=document.createElement('button');discard.type='button';discard.className='voice-discard';discard.textContent='Descartar';
    const send=document.createElement('button');send.type='button';send.className='voice-send';send.textContent='Enviar audio';
@@ -288,7 +288,7 @@ async function loadInbox(){
   const row=document.createElement('div');row.className='inbox-item';row.append(makeAvatar(p));
   const copy=document.createElement('div');copy.className='inbox-copy';
   const name=document.createElement('strong');name.textContent=p.display_name||p.username||'Usuario';
-  constpreview=document.createElement('span');preview.className='muted';preview.textContent=(last.sender_id===user.id?'Tú: ':'')+last.content;
+  const preview=document.createElement('span');preview.className='muted';preview.textContent=(last.sender_id===user.id?'Tú: ':'')+last.content;
   copy.append(name,preview);row.append(copy);
   if(unread){const count=document.createElement('span');count.className='inbox-unread';count.textContent=unread;row.append(count)}
   row.onclick=()=>openChat(peer,p);box.append(row);
