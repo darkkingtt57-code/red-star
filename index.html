@@ -174,7 +174,7 @@ function makeAvatar(p){if(p?.avatar_url){const im=document.createElement('img');
 function renderPosts(list,box){
  box.innerHTML='';if(!list.length){box.textContent='Todavía no hay publicaciones.';return}
  list.forEach(post=>{
- const card=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
+ constcard=document.createElement('article');card.className='card';card.id='post-'+post.id;const profile=prof(post.user_id);
  const head=document.createElement('div');head.className='post-head';head.append(makeAvatar(profile));
  const info=document.createElement('div'),display=document.createElement('strong'),handle=document.createElement('div'),date=document.createElement('div');
  display.textContent=profile?.display_name||profile?.username||'Usuario de RED STAR';handle.className='muted';handle.textContent=profile?.username?'@'+profile.username:'Miembro';date.className='muted';date.textContent=dt(post.created_at);info.append(display,handle,date);head.append(info);
@@ -230,45 +230,21 @@ async function recordVoiceComment(postId,button){
    if(blob.size>12*1024*1024){alert('El audio supera 12 MB. Graba un mensaje más corto.');return}
    if(preview._objectUrl)URL.revokeObjectURL(preview._objectUrl);const url=URL.createObjectURL(blob);preview._objectUrl=url;preview.innerHTML='';preview.classList.remove('hidden');
    const label=document.createElement('div');label.className='muted';label.textContent='Escucha tu audio antes de publicarlo';
-   const player=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;
-   constactions=document.createElement('div');actions.className='voice-preview-actions';
+   constplayer=document.createElement('audio');player.controls=true;player.preload='metadata';player.src=url;
+   const actions=document.createElement('div');actions.className='voice-preview-actions';
    const discard=document.createElement('button');discard.type='button';discard.className='voice-discard';discard.textContent='Descartar';
    const send=document.createElement('button');send.type='button';send.className='voice-send';send.textContent='Enviar audio';
    const clear=()=>{URL.revokeObjectURL(url);preview._objectUrl=null;preview.innerHTML='';preview.classList.add('hidden');button.disabled=false;};
    discard.onclick=clear;
    send.onclick=async()=>{
-    if(!user)return alert('Inicia sesión para comentar.');
-    const sendingUserId=user.id;
-    let uploadedPath=null;
-    let stage='preparar el audio';
-    send.disabled=true;discard.disabled=true;send.textContent='Enviando...';
+    if(!user)return alert('Inicia sesión para comentar.');send.disabled=true;discard.disabled=true;send.textContent='Enviando...';
     try{
-     if(!(blob instanceof Blob)||!blob.size)throw new Error('La grabación está vacía. Graba el audio otra vez.');
-     if(blob.size>12*1024*1024)throw new Error('El audio supera 12 MB. Graba un mensaje más corto.');
-     const safeType=(type||blob.type||'audio/webm').toLowerCase();
-     const isMp4=safeType.includes('mp4');
-     const ext=isMp4?'m4a':'webm';
-     const path=sendingUserId+'/comments/voice-'+Date.now()+'-'+Math.random().toString(36).slice(2,8)+'.'+ext;
-     stage='subir el archivo a Storage';
-     const uploadResult=await db.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:safeType});
-     if(uploadResult.error)throw uploadResult.error;
-     uploadedPath=path;
-     stage='obtener el enlace público del audio';
-     const publicResult=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-     const publicUrl=publicResult?.data?.publicUrl;
-     if(!publicUrl)throw new Error('Storage no devolvió un enlace público para el audio.');
-     stage='guardar el comentario en la base de datos';
-     const insertResult=await db.from('comments').insert({post_id:postId,user_id:sendingUserId,parent_id:null,content:'🎙️ Comentario de voz',comment_type:'audio',audio_url:publicUrl});
-     if(insertResult.error)throw insertResult.error;
-     clear();
-     send.textContent='Publicado';
-     try{await loadAll(true)}catch(refreshError){console.error('Audio publicado; error al actualizar el feed:',refreshError);alert('El audio se publicó, pero no se pudo actualizar la pantalla. Recarga la página para verlo.');}
-    }catch(err){
-     console.error('Error al publicar comentario de voz durante: '+stage,err);
-     const detail=err?.message||String(err)||'Error desconocido';
-     alert('No se pudo completar el paso de '+stage+': '+detail);
-     send.disabled=false;discard.disabled=false;send.textContent='Enviar audio';
-    }
+     const ext=type.includes('mp4')?'m4a':'webm',path=user.id+'/comments/voice-'+Date.now()+'.'+ext;
+     const {error:uploadError}=await db.storage.from(STORAGE_BUCKET).upload(path,blob,{cacheControl:'3600',upsert:false,contentType:type});if(uploadError)throw uploadError;
+     const {data}=db.storage.from(STORAGE_BUCKET).getPublicUrl(path);
+     const {error}=await db.from('comments').insert({post_id:postId,user_id:user.id,parent_id:null,content:'🎙️ Comentario de voz',comment_type:'audio',audio_url:data.publicUrl});if(error)throw error;
+     clear();await loadAll(true);
+    }catch(err){alert('No se pudo enviar el audio: '+err.message);send.disabled=false;discard.disabled=false;send.textContent='Enviar audio'}
    };
    actions.append(discard,send);preview.append(label,player,actions);
   };
@@ -308,11 +284,11 @@ async function loadInbox(){
  messageInboxRows.forEach(m=>{const peer=m.sender_id===user.id?m.recipient_id:m.sender_id;if(!latestByPeer.has(peer))latestByPeer.set(peer,m)});
  [...latestByPeer.entries()].forEach(([peer,last])=>{
   const p=peerProfiles.find(x=>x.id===peer)||{id:peer,username:'Usuario',display_name:'Usuario'};
-  constunread=messageInboxRows.filter(m=>m.sender_id===peer&&m.recipient_id===user.id&&!m.read_at).length;
+  const unread=messageInboxRows.filter(m=>m.sender_id===peer&&m.recipient_id===user.id&&!m.read_at).length;
   const row=document.createElement('div');row.className='inbox-item';row.append(makeAvatar(p));
   const copy=document.createElement('div');copy.className='inbox-copy';
   const name=document.createElement('strong');name.textContent=p.display_name||p.username||'Usuario';
-  const preview=document.createElement('span');preview.className='muted';preview.textContent=(last.sender_id===user.id?'Tú: ':'')+last.content;
+  constpreview=document.createElement('span');preview.className='muted';preview.textContent=(last.sender_id===user.id?'Tú: ':'')+last.content;
   copy.append(name,preview);row.append(copy);
   if(unread){const count=document.createElement('span');count.className='inbox-unread';count.textContent=unread;row.append(count)}
   row.onclick=()=>openChat(peer,p);box.append(row);
